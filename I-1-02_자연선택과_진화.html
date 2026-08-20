@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자연선택과 진화 — 통합과학2 학습 시뮬레이션</title>
+<style>
+:root{
+  --bg:#f4f6fa; --card:#ffffff; --ink:#1c2331; --ink2:#4a5568; --line:#dde3ec;
+  --accent:#2f6fd0; --accent2:#e8f0fc; --ok:#12805c; --okbg:#e3f6ee;
+  --no:#c0392b; --nobg:#fdecea; --warnbg:#fef3c7;
+  --shadow:0 1px 3px rgba(20,30,50,.08),0 6px 20px rgba(20,30,50,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);
+  font-family:"Pretendard","Malgun Gothic",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  line-height:1.75;font-size:16px;-webkit-text-size-adjust:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px 80px}
+header.top{background:linear-gradient(135deg,#1f9e6e,#2f6fd0);color:#fff;padding:26px 18px 22px}
+header.top .inner{max-width:1080px;margin:0 auto}
+header.top .eyebrow{font-size:13px;opacity:.85;letter-spacing:.04em;margin:0 0 4px}
+header.top h1{margin:0;font-size:26px;letter-spacing:-.02em}
+header.top .sub{margin:8px 0 0;font-size:14px;opacity:.9}
+nav.tabs{position:sticky;top:0;z-index:30;background:rgba(244,246,250,.94);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-bottom:26px}
+nav.tabs .inner{max-width:1080px;margin:0 auto;display:flex;gap:6px;padding:8px 18px;overflow-x:auto}
+nav.tabs button{flex:0 0 auto;border:1px solid transparent;background:transparent;color:var(--ink2);
+  font:inherit;font-size:15px;font-weight:600;padding:9px 15px;border-radius:10px;cursor:pointer;white-space:nowrap}
+nav.tabs button:hover{background:#e9eef7}
+nav.tabs button.on{background:var(--accent);color:#fff}
+nav.tabs button .badge{display:inline-block;margin-left:6px;background:#d9e2f2;color:var(--accent);
+  border-radius:20px;padding:0 7px;font-size:12px;font-weight:700}
+nav.tabs button.on .badge{background:rgba(255,255,255,.28);color:#fff}
+section.tab{display:none}
+section.tab.on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:0 0 18px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+.card h2 .num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+  border-radius:8px;background:var(--accent);color:#fff;font-size:14px;margin-right:9px;vertical-align:2px}
+.card h3{margin:22px 0 8px;font-size:17px;color:var(--accent);border-left:4px solid var(--accent);padding-left:9px}
+.card h4{margin:16px 0 6px;font-size:15.5px}
+.lead{color:var(--ink2);font-size:14.5px;margin:0 0 14px}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:3px 0}
+.tag{display:inline-block;background:var(--accent2);color:var(--accent);border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700;margin-right:5px}
+.tag.g{background:#dcfce7;color:#15803d}
+.tag.r{background:#fee2e2;color:#b91c1c}
+b.k{color:var(--accent)}
+mark{background:#fff3bf;padding:0 3px;border-radius:3px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef2f8;font-weight:700}
+td.c,th.c{text-align:center}
+.note{background:#f8fafc;border:1px dashed var(--line);border-radius:10px;padding:12px 14px;font-size:14.5px;color:var(--ink2);margin:12px 0}
+.note b{color:var(--ink)}
+.warnbox{background:var(--warnbg);border:1px solid #fcd34d;border-radius:10px;padding:12px 14px;font-size:14.5px;margin:12px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:600;padding:9px 16px;border-radius:10px;cursor:pointer}
+.btn:hover{background:#f1f5fb}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.p:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.chip{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 13px;
+  font-size:14px;cursor:pointer;margin:0 6px 8px 0;font-weight:600}
+.chip:hover{background:#eef4ff;border-color:#b9cdf0}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip.used{opacity:.3;pointer-events:none}
+.tool{background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}
+.tool h4{margin:0 0 4px;font-size:16px}
+.tool .hint{font-size:13.5px;color:var(--ink2);margin:0 0 12px}
+.readout{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;min-height:64px;font-size:14.5px}
+.readout .ttl{font-weight:800;font-size:15.5px;margin-bottom:4px}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13.5px}
+.bar .nm{flex:0 0 84px;font-weight:700}
+.bar .track{flex:1;background:#eef2f7;border-radius:20px;height:20px;overflow:hidden}
+.bar .track i{display:block;height:100%;border-radius:20px;transition:width .35s}
+.bar .vl{flex:0 0 58px;text-align:right;color:var(--ink2);font-weight:700}
+.slot{border:2px dashed #cbd5e1;border-radius:10px;min-height:56px;padding:8px;background:#fff}
+.slot h5{margin:0 0 6px;font-size:13.5px;color:var(--ink2);text-align:center}
+.q{border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 14px;background:#fff}
+.q .qhead{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.q .qno{flex:0 0 auto;width:30px;height:30px;border-radius:9px;background:#eef2f8;color:var(--accent);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.q .qtext{font-weight:700;font-size:16px;flex:1}
+.q .qtype{font-size:12px;color:var(--ink2);background:#f1f5f9;border-radius:6px;padding:1px 7px;font-weight:600;white-space:nowrap;align-self:center}
+.bogi{border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:10px 0;background:#f8fafc;font-size:14.5px}
+.bogi .bt{font-size:12.5px;color:var(--ink2);font-weight:700;margin-bottom:2px}
+.fig{margin:10px 0;text-align:center}
+.opts{margin-top:8px}
+.opt{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;
+  padding:9px 12px;margin:6px 0;cursor:pointer;background:#fff;font-size:15px}
+.opt:hover{background:#f3f7fd}
+.opt.sel{border-color:var(--accent);background:#eaf1fc;box-shadow:inset 0 0 0 1px var(--accent)}
+.opt .mk{flex:0 0 auto;font-weight:800;color:var(--ink2);min-width:20px}
+.opt.sel .mk{color:var(--accent)}
+.opt .ord{flex:0 0 auto;background:var(--accent);color:#fff;border-radius:50%;width:21px;height:21px;
+  font-size:12px;display:none;align-items:center;justify-content:center;font-weight:700}
+.opt.sel .ord{display:flex}
+.q.right{border-color:#7fcaae;background:var(--okbg)}
+.q.wrong{border-color:#e8a49b;background:var(--nobg)}
+.verdict{font-weight:800;margin-top:10px;font-size:15px}
+.verdict.r{color:var(--ok)}
+.verdict.w{color:var(--no)}
+.explain{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px;font-size:14.5px}
+.explain .lbl{font-weight:800;color:var(--accent);margin-bottom:4px}
+.explain .ans{background:#eef7f2;border-left:3px solid var(--ok);padding:6px 10px;border-radius:0 6px 6px 0;margin-bottom:8px;font-weight:700}
+.statusbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);
+  border-radius:12px;padding:14px 18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.statusbar .big{font-size:17px;font-weight:800}
+.pill{background:#eef2f8;border-radius:20px;padding:3px 12px;font-size:13.5px;font-weight:700;color:var(--ink2)}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.no{background:var(--nobg);color:var(--no)}
+.progress{height:8px;background:#e8edf5;border-radius:20px;overflow:hidden;flex:1;min-width:120px}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.result{background:#fff;border:2px solid var(--accent);border-radius:14px;padding:20px 22px;margin:0 0 18px;box-shadow:var(--shadow)}
+.result h3{margin:0 0 6px;border:0;padding:0;font-size:19px;color:var(--ink)}
+.empty{color:var(--ink2);text-align:center;padding:40px 20px;font-size:15px}
+svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.clickable{cursor:pointer}
+.clickable:hover{opacity:.82}
+footer.foot{text-align:center;color:#94a3b8;font-size:13px;padding:30px 0 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="inner">
+  <p class="eyebrow">통합과학 2 · I. 변화와 다양성 › 1. 진화와 생물다양성</p>
+  <h1>02 자연선택과 진화</h1>
+  <p class="sub">개념 정리 → 클릭 학습 도구 → 문제 풀이(모두 맞힐 때까지 반복) → 오답 개념 클리닉</p>
+</div></header>
+<nav class="tabs"><div class="inner">
+  <button data-tab="concept" class="on">① 개념 정리</button>
+  <button data-tab="tool">② 개념 학습 도구</button>
+  <button data-tab="quiz">③ 문제 풀이 <span class="badge" id="badgeQuiz">24</span></button>
+  <button data-tab="clinic">④ 오답 클리닉 <span class="badge" id="badgeClinic">0</span></button>
+</div></nav>
+
+<div class="wrap">
+
+<!-- ================= 개념 ================= -->
+<section class="tab on" id="tab-concept">
+
+<div class="card">
+  <h2><span class="num">1</span>변이</h2>
+  <p class="lead">같은 종의 개체 사이에는 유전자의 차이로 나타나는 <b>변이</b>가 존재하며, 환경에 적응하기 유리한 변이를 가진 개체가 자연선택되어 더 많은 자손을 남긴다.</p>
+
+  <h3>1. 변이란</h3>
+  <p><b>변이</b> = 같은 <b>종</b>의 개체 사이에서 나타나는 습성·형태 등 다양한 <b>형질의 차이</b>. 몸의 크기와 색깔, 형태뿐 아니라 생활 방식도 해당한다.</p>
+  <div class="note"><b>종</b> — 자연적으로 교배하여 생식 가능한 자손을 낳을 수 있는 생물의 집단.</div>
+
+  <h3>2. 변이의 종류 — 이 구분이 핵심이다</h3>
+  <table>
+    <tr><th style="width:16%"></th><th>유전적 변이</th><th>비유전적 변이</th></tr>
+    <tr><th>원인</th><td>개체가 가진 <b>유전자의 차이</b></td><td><b>환경 요인</b></td></tr>
+    <tr><th>유전 여부</th><td><b>유전된다</b></td><td>유전자와 관계없어 <b>유전되지 않는다</b></td></tr>
+    <tr><th>진화와의 관계</th><td><b>진화의 원동력</b></td><td>진화와 관계 없다</td></tr>
+    <tr><th>예</th><td>기린의 털 색깔과 무늬 / 돌연변이로 태어난 흰색 깃털 공작 / 비둘기의 깃털 색깔 / 호랑나비의 날개 무늬와 색깔 / 무당벌레의 딱지날개 무늬</td><td>홍학 깃털의 붉은색(먹이의 종류와 양) / 운동선수의 발달한 근육(체력 단련)</td></tr>
+  </table>
+  <div class="warnbox"><b>진화에서 말하는 변이 = 유전적 변이</b>다. 홍학은 먹이 때문에 붉어지는 것이라 <b>다음 세대는 회색으로 태어난다</b>. 운동선수의 근육도 자손에게 유전되지 않는다.</div>
+
+  <h3>3. 변이가 나타나는 과정</h3>
+  <p>개체마다 유전자의 <b>유전정보</b>가 조금씩 다르다 → 그 정보로 만들어지는 <b>단백질의 종류와 양</b>에 차이가 생긴다 → 형질에 차이(변이)가 나타난다.</p>
+  <div class="note"><b>예</b> 자주색 꽃 유전자 → 색소 합성 효소가 많이 생겨 자주색 색소를 많이 만듦 → 자주색 꽃 / 흰색 꽃 유전자 → 색소 합성 효소가 부족해 색소를 못 만듦 → 흰색 꽃</div>
+
+  <h3>4. 변이의 원인 — 돌연변이와 유성생식</h3>
+  <h4>(1) 돌연변이</h4>
+  <p>다양한 원인으로 유전물질인 <b>DNA에 변화</b>가 생겨 부모에게 없던 형질이 새로 나타나는 현상. <b>생식세포</b>에 생긴 돌연변이는 자손에게 유전될 수 있다. 개체군 내에 새로운 유전자가 만들어지므로 변이가 다양해진다.</p>
+  <h4>(2) 유성생식</h4>
+  <ul>
+    <li><b>감수 1분열 중기</b>에 상동염색체가 <b>무작위로 배열</b>되었다가 분리 → 유전자 조합이 다양한 생식세포 형성</li>
+    <li><b>수정</b> 과정에서 암수 생식세포가 <b>무작위로</b> 결합 → 자손의 유전자 조합이 다양해짐</li>
+  </ul>
+  <div class="note"><b>숫자로 확인</b> — 상동염색체 2쌍이면 생식세포는 2×2=2²=4종류. 사람은 <b>23쌍</b>이므로 <b>2²³</b>종류. 부모가 각각 2²³종류를 만들므로 자손의 유전자 조합은 2²³×2²³ = <b>약 70조</b>가 된다.</div>
+  <div class="note"><b>무성생식 생물은?</b> 유전적 다양성이 낮은 편이다. 그래서 급격한 환경 변화가 오면 유성생식을 하기도 하고, 접합으로 유전자를 교환하거나 돌연변이를 통해 다양성을 높인다.</div>
+</div>
+
+<div class="card">
+  <h2><span class="num">2</span>환경 변화와 자연선택</h2>
+
+  <h3>1. 자연선택</h3>
+  <p><b>자연선택</b> = 환경에 적응하기 유리한 형질을 가진 개체가 그렇지 않은 개체보다 더 잘 살아남아 <b>자손을 더 많이 남기는</b> 과정.</p>
+  <ol>
+    <li>같은 종의 생물 무리에 다양한 변이를 가진 개체들이 존재한다.</li>
+    <li>천적의 눈에 잘 띄는 개체가 높은 비율로 잡아먹힌다.</li>
+    <li>시간이 지날수록 눈에 덜 띄는 개체가 더 많이 살아남는다.</li>
+    <li>세대가 지날수록 그 형질을 가진 개체수가 증가한다.</li>
+  </ol>
+
+  <h3>2. 자연선택에서 꼭 기억할 4가지</h3>
+  <ol>
+    <li>자연 상태에서는 무리마다 변이가 있어 개체마다 형질이 조금씩 다르다.</li>
+    <li>생존에 유리한 변이를 가진 개체가 더 많이 살아남고 더 많은 자손을 남긴다. 여러 세대 반복되면 <b>무리의 구성이 변한다</b>.</li>
+    <li><b>같은 변이라도 환경에 따라 유리할 수도, 불리할 수도 있다.</b> 어떤 형질이 절대적으로 우수한 것이 아니다.</li>
+    <li>돌연변이는 <b>일반적으로 생존에 불리</b>하지만, 환경이 변하여 유리해지면 자연선택되어 진화의 원인이 된다.</li>
+  </ol>
+  <div class="warnbox">“어떤 환경에서도 유리한 형질”, “환경과 관계없이 자연선택되는 생물은 일정하다” 같은 문장은 모두 <b>틀렸다</b>. 자연선택의 기준은 <b>그때의 환경</b>이다.</div>
+
+  <h3>3. 자연선택의 사례</h3>
+  <h4>(1) 나방 집단 — 공업암화</h4>
+  <table>
+    <tr><th class="c">환경</th><th>유리한 나방</th><th>까닭</th></tr>
+    <tr><td class="c">지의류가 <b>있을 때</b><br>(나무줄기가 밝음)</td><td><b>흰색 나방</b></td><td>지의류와 색이 비슷해 천적의 눈에 잘 띄지 않는다</td></tr>
+    <tr><td class="c">지의류가 <b>없을 때</b><br>(나무줄기가 어두움)</td><td><b>검은색 나방</b></td><td>나무줄기와 색이 비슷해 천적의 눈에 잘 띄지 않는다</td></tr>
+  </table>
+  <p><b>공업암화</b> — 18세기 후반 유럽 공업 도시 부근 나방 개체군에서 어두운색 변이가 증가한 현상. 대기 오염으로 밝은색 지의류가 사라져 숲이 어두워지자 검은색 나방이 자연선택된 결과.</p>
+
+  <h4>(2) 항생제 내성 세균</h4>
+  <ol>
+    <li>자연 상태의 세균 집단에서 <b>우연히 돌연변이</b>로 항생제 내성 세균이 <b>이미 존재</b>한다. 항생제를 쓰지 않는 환경에서는 내성이 필수 형질이 아니므로 <b>낮은 비율</b>이다.</li>
+    <li>항생제를 처리하면 내성이 없는 세균은 대부분 죽고 내성 세균만 살아남는다.</li>
+    <li>내성 세균이 자손을 남겨 그 비율이 점점 증가한다.</li>
+    <li>결국 항생제를 처리해도 세균이 줄지 않는 <b>내성 세균 집단</b>이 된다.</li>
+  </ol>
+  <div class="warnbox"><b>가장 자주 나오는 함정</b> — “항생제 내성은 항생제를 사용해서 <u>생긴</u> 변이다”는 <b>틀렸다</b>. 내성 변이는 항생제와 무관하게 <b>이미 있었고</b>, 항생제는 그중 하나를 <b>골라냈을(선택했을)</b> 뿐이다.</div>
+  <p>여러 내성 세균이 DNA를 서로 교환하면서 다양한 내성 유전자를 얻고, 이 과정이 반복되면 여러 항생제에 내성을 가지는 <b>슈퍼 박테리아</b>가 출현할 수 있다.</p>
+
+  <h4>(3) 딱정벌레 집단 — 산불</h4>
+  <p>산불 전에는 다양한 몸 색깔의 개체가 있었다. 산불로 토양이 검게 변하자 <b>밝은색</b> 딱정벌레가 새(천적)의 눈에 잘 띄어 많이 잡아먹혔고, <b>어두운색</b> 딱정벌레가 자연선택되어 개체수가 증가했다.</p>
+
+  <h4>(4) 낫모양적혈구빈혈증</h4>
+  <p>헤모글로빈 유전자 돌연변이로 발생하며 심한 빈혈을 일으켜 <b>일반적으로는 생존에 불리</b>하다. 그런데 말라리아원충은 낫모양적혈구에서 증식하지 못하므로, <b>말라리아가 많이 발생하는 중앙아프리카</b>에서는 이 유전자를 가진 사람이 오히려 생존에 유리해 유전자 빈도가 높게 나타난다.</p>
+  <div class="note">낫모양적혈구 유전자 빈도가 높은 지역과 말라리아 발생지가 <b>비슷하게 겹친다</b> → 환경(말라리아)에 따라 불리하던 형질이 유리해진 자연선택의 사례.</div>
+
+  <h4>(5) 허리케인과 도마뱀</h4>
+  <p>카리브해 섬의 도마뱀은 발 면적·발 길이에 변이가 있었다. 허리케인이 지나간 후 살아남은 도마뱀은 <b>발 면적이 넓고 앞발이 길며 뒷발이 짧았다</b>(나뭇가지에 잘 매달리고 바람에 날아갈 위험이 적음). 이 형질은 <b>자손 세대에서도 유지</b>되었다.</p>
+  <div class="note"><b>인간 활동도 자연선택 요인이 된다</b> — 큰 생선을 많이 잡아 대서양 대구의 크기가 작아졌고, 약초로 쓰이는 사사패모는 눈에 띄는 녹색보다 회색·갈색 개체가 많이 살아남았다.</div>
+</div>
+
+<div class="card">
+  <h2><span class="num">3</span>생물의 진화</h2>
+
+  <h3>1. 진화</h3>
+  <p><b>진화</b> = 생물이 오랜 시간 동안 여러 세대를 거치면서 환경에 적응하여 변화하는 현상. 진화를 통해 다양한 새로운 종이 출현하였다.</p>
+  <div class="warnbox">진화는 생물의 <b>진보</b>가 아니다. 처음부터 어떤 <b>목적이나 방향</b>을 가지고 이루어지는 것이 아니라, 그 시기에 환경에 가장 적합한 개체가 선택되고 그렇지 않은 개체는 점차 없어지는 것이다. <b>“항상 일정한 방향으로 일어난다”, “한 번 진화한 종은 다시 진화하지 않는다”는 모두 틀린 문장</b>이다.</div>
+
+  <h3>2. 다윈의 자연선택설 — 5단계</h3>
+  <table>
+    <tr><td class="c" style="width:20%"><b>① 과잉 생산</b></td><td>생물은 살고 있는 환경 조건이나 먹이에 비해 <b>많은 수의 자손</b>을 낳는다</td></tr>
+    <tr><td class="c"><b>② 변이</b></td><td>같은 종의 개체들 중에서 형태·기능 등에서 <b>다양한 변이</b>를 가진 개체가 나타난다</td></tr>
+    <tr><td class="c"><b>③ 생존경쟁</b></td><td>개체들 사이에서 <b>먹이·서식 공간·배우자</b> 등에 대해 생존경쟁이 일어난다</td></tr>
+    <tr><td class="c"><b>④ 자연선택</b></td><td>환경에 좀 더 적합한 변이를 가져 생존에 유리한 개체가 살아남아 <b>더 많은 자손</b>을 남긴다</td></tr>
+    <tr><td class="c"><b>⑤ 종의 분화</b></td><td>살아남은 개체가 변이를 자손에게 물려주며, 이 과정이 여러 세대 반복되면 기존의 종과는 <b>다른 종</b>으로 서서히 진화한다</td></tr>
+  </table>
+
+  <h3>3. 다윈이 든 사례</h3>
+  <h4>(1) 기린의 진화</h4>
+  <ol>
+    <li>많은 수의 기린이 태어났고, 기린 목의 길이는 <b>처음부터 다양</b>했다.</li>
+    <li>목이 짧은 기린은 높은 곳의 잎을 먹지 못해 불리했고 목이 긴 기린만 살아남았다.</li>
+    <li>살아남은 목이 긴 기린이 자손을 남기는 과정이 반복되어 목이 긴 기린이 번성하였다.</li>
+  </ol>
+  <h4>(2) 갈라파고스 제도의 핀치</h4>
+  <p>대륙에서 온 <b>한 종류</b>의 핀치가 여러 섬으로 이주한 뒤, 섬마다 다른 먹이 환경에 적합한 개체가 자연선택되어 부리의 모양과 크기가 다른 여러 종으로 진화하였다.</p>
+  <ul>
+    <li>곤충이 많은 섬 → 뾰족하고 가느다란 부리</li>
+    <li>크고 껍질이 단단한 씨앗이 많은 섬 → 크고 두꺼운 부리</li>
+    <li>부드러운 열매가 많은 섬 → 큰 부리 &nbsp;|&nbsp; 선인장이 많은 섬 → 길고 뾰족한 부리</li>
+  </ul>
+  <div class="note">각 핀치는 <b>공통 조상</b>을 가진다. 부리의 변이는 <b>같은 종 안에서</b> 생긴 것이지, 서로 다른 종에서 생긴 것이 아니다.</div>
+
+  <h3>4. 용불용설 vs 자연선택설</h3>
+  <table>
+    <tr><th style="width:16%"></th><th>용불용설 (라마르크, 1809 『동물 철학』)</th><th>자연선택설 (다윈, 1859 『종의 기원』)</th></tr>
+    <tr><th>변이</th><td>처음에는 <b>모든 기린의 목이 짧았다</b></td><td>처음부터 목 길이가 <b>다양하게 존재</b>했다</td></tr>
+    <tr><th>기린 설명</th><td>잎을 먹기 위해 목을 계속 늘려 조금씩 길어졌고, 그 변화가 세대를 거듭해 길어졌다</td><td>목이 긴 기린이 살아남아 자손을 남기는 과정이 반복되어 길어졌다</td></tr>
+    <tr><th>핵심 주장</th><td>자주 쓰는 부분은 발달, 안 쓰는 부분은 퇴화 → <b>획득형질이 자손에게 유전</b>된다</td><td>환경에 잘 적응하는 개체가 살아남아 자손을 남기는 <b>자연선택</b>이 반복된다</td></tr>
+    <tr><th>현재 평가</th><td>유전자의 변화가 없는 <b>획득형질은 유전되지 않는다</b>는 것이 밝혀져 인정받지 못함. 다만 진화를 최초로 체계적으로 설명해 진화론 확립에 기여</td><td>오늘날 받아들여지는 설명. 다만 다윈 당시에는 유전자를 몰라 <b>변이의 발생 원인과 유전 원리를 설명하지 못한 한계</b>가 있었다</td></tr>
+  </table>
+
+  <h3>5. 현대의 진화론 — 유전자풀의 변화</h3>
+  <p><b>유전자풀</b> = 특정 시기에 한 개체군에 속하는 모든 개체가 가지고 있는 <b>대립유전자 전체</b>. 개체군의 진화는 유전자풀을 구성하는 <b>대립유전자의 빈도가 변하는 것</b>을 의미한다.</p>
+  <p>유전자풀의 변화를 일으키는 요인 — <b>돌연변이, 유전적 부동, 유전자 흐름, 자연선택</b></p>
+  <ul>
+    <li><b>유전적 부동</b> : 개체군이 작을 때 홍수·산불·질병 등 우연한 사건으로 특정 대립유전자 빈도가 급격히 변하는 현상</li>
+    <li><b>유전자 흐름</b> : 개체군 사이의 이동으로 대립유전자가 유입·유출되는 현상</li>
+  </ul>
+  <div class="note"><b>다윈의 진화론이 사회에 미친 영향</b> — 모든 생물은 환경에 성공적으로 적응한 동등한 존재라는 생각으로 바뀌었고, 유전학·진화심리학이 발달했다. 한편 경쟁과 불평등을 적자생존으로 정당화하는 <b>사회진화론</b>이 나타나 제국주의를 옹호하는 데 쓰이기도 했다.</div>
+</div>
+</section>
+
+<!-- ================= 도구 ================= -->
+<section class="tab" id="tab-tool">
+<div class="card">
+  <h2>개념 학습 도구</h2>
+  <p class="lead">클릭만으로 확인하는 5개의 도구입니다. 특히 <b>자연선택 모의실험</b>은 교재 32쪽 탐구를 그대로 돌려 볼 수 있게 만든 것입니다.</p>
+
+  <div class="tool" id="tool-var">
+    <h4>도구 1 · 유전적 변이 / 비유전적 변이 판별기</h4>
+    <p class="hint">사례를 클릭하면 어느 쪽 변이인지, 왜 그런지 알려 줍니다. 판단 기준은 하나 — <b>원인이 유전자인가, 환경인가</b>.</p>
+    <div id="varChips"></div>
+    <div class="readout" id="varOut"><span style="color:#4a5568">사례를 클릭하세요.</span></div>
+  </div>
+
+  <div class="tool" id="tool-bead">
+    <h4>도구 2 · 자연선택 모의실험 (교재 32쪽 탐구)</h4>
+    <p class="hint">도화지(환경) 위에 네 색깔의 털실 구슬(개체)을 10개씩 놓습니다. <b>눈에 잘 띄는 구슬이 먼저 잡아먹히고</b>, 살아남은 구슬은 같은 수만큼 자손을 남깁니다. 도화지 색을 바꿔 가며 세대를 진행해 보세요.</p>
+    <div class="btnrow" style="margin-top:0">
+      <button class="btn" id="bgWhite">도화지 : 흰색</button>
+      <button class="btn" id="bgYellow">도화지 : 노란색</button>
+      <button class="btn p" id="beadGen">▶ 한 세대 진행</button>
+      <button class="btn" id="beadReset">처음으로</button>
+    </div>
+    <div id="beadBg" style="margin-top:14px;border-radius:10px;padding:14px;border:1px solid var(--line)">
+      <div id="beadBars"></div>
+    </div>
+    <div class="readout" id="beadOut" style="margin-top:10px"></div>
+  </div>
+
+  <div class="tool" id="tool-moth">
+    <h4>도구 3 · 나방 집단의 자연선택 (공업암화)</h4>
+    <p class="hint">나무줄기의 밝기를 바꾸고 세대를 진행해 보세요. 같은 나방인데 <b>환경이 바뀌면 유리한 쪽이 뒤집힙니다.</b></p>
+    <div class="btnrow" style="margin-top:0">
+      <button class="btn" id="mothLichen">지의류가 있을 때 (밝은 나무줄기)</button>
+      <button class="btn" id="mothDark">지의류가 사라졌을 때 (어두운 나무줄기)</button>
+      <button class="btn p" id="mothGen">▶ 한 세대 진행</button>
+      <button class="btn" id="mothReset">처음으로</button>
+    </div>
+    <div id="mothTree" style="margin-top:14px;border-radius:10px;padding:14px;border:1px solid var(--line)">
+      <div id="mothBars"></div>
+    </div>
+    <div class="readout" id="mothOut" style="margin-top:10px"></div>
+  </div>
+
+  <div class="tool" id="tool-abx">
+    <h4>도구 4 · 항생제 내성 세균의 자연선택</h4>
+    <p class="hint">처음에 내성 세균은 <b>우연한 돌연변이로 이미 소수 존재</b>합니다. 항생제를 처리하고 시간을 보내 보세요.</p>
+    <div class="btnrow" style="margin-top:0">
+      <button class="btn p" id="abxTreat">💊 항생제 처리</button>
+      <button class="btn" id="abxGrow">⏱ 시간 경과 (증식)</button>
+      <button class="btn" id="abxReset">처음으로</button>
+    </div>
+    <div style="margin-top:14px" id="abxBars"></div>
+    <div class="readout" id="abxOut" style="margin-top:10px"></div>
+  </div>
+
+  <div class="tool" id="tool-darwin">
+    <h4>도구 5 · 다윈의 자연선택설 5단계 배열 &amp; 라마르크와 비교</h4>
+    <p class="hint">아래 다섯 단계는 <b>섞여 있습니다.</b> 순서대로 클릭해 배열한 뒤 확인하세요.</p>
+    <div id="darwinPool"></div>
+    <div class="btnrow" style="margin-top:4px">
+      <button class="btn p" id="darwinCheck">순서 확인</button>
+      <button class="btn" id="darwinReset">다시 섞기</button>
+    </div>
+    <div class="readout" id="darwinOut" style="margin-top:10px"></div>
+    <div style="margin-top:16px">
+      <p class="hint" style="margin-bottom:8px">기린의 목이 길어진 과정 — 두 학설을 눌러 비교해 보세요.</p>
+      <div class="btnrow" style="margin-top:0">
+        <button class="btn" id="theoryL">라마르크 · 용불용설</button>
+        <button class="btn" id="theoryD">다윈 · 자연선택설</button>
+      </div>
+      <div class="readout" id="theoryOut" style="margin-top:10px"><span style="color:#4a5568">학설을 클릭하세요.</span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================= 문제 ================= -->
+<section class="tab" id="tab-quiz">
+  <div id="resumeBox"></div>
+  <div class="statusbar">
+    <span class="big" id="qRound">1차 풀이</span>
+    <span class="pill" id="qCount">24문항</span>
+    <div class="progress"><i id="qBar"></i></div>
+    <span class="pill" id="qDone">0 / 24 선택</span>
+  </div>
+  <div id="quizResult"></div>
+  <div id="quizList"></div>
+  <div class="btnrow" id="quizBtns">
+    <button class="btn p" id="btnGrade">채점하기</button>
+    <button class="btn" id="btnReset">처음부터 다시 풀기</button>
+  </div>
+  <div id="allExplain"></div>
+</section>
+
+<section class="tab" id="tab-clinic"><div id="clinicBody"></div></section>
+
+<footer class="foot">하이탑 통합과학 2 · I-1-02 자연선택과 진화 · 학습 진행 상황은 이 브라우저에 저장됩니다.</footer>
+</div>
+
+<script>
+"use strict";
+/* ===================== 개념 ===================== */
+const CONCEPTS = {
+V1:{t:"변이의 뜻과 종류", tool:"tool-var", html:`
+<p><b>변이</b> = 같은 <b>종</b>의 개체 사이에서 나타나는 형질의 차이.</p>
+<table><tr><th></th><th>유전적 변이</th><th>비유전적 변이</th></tr>
+<tr><th>원인</th><td>유전자의 차이</td><td>환경 요인</td></tr>
+<tr><th>유전</th><td><b>된다</b></td><td><b>안 된다</b></td></tr>
+<tr><th>진화</th><td>진화의 <b>원동력</b></td><td>관계 없다</td></tr>
+<tr><th>예</th><td>기린의 털 무늬, 흰색 깃털 공작, 비둘기 깃털 색, 호랑나비 날개 무늬, 무당벌레 딱지날개 무늬</td><td>홍학 깃털의 붉은색(먹이), 운동선수의 근육(단련)</td></tr></table>
+<p><b>진화에서 말하는 변이는 유전적 변이</b>다. 홍학은 회색으로 태어나 먹이 때문에 붉어진다.</p>`,
+drill:[
+ {id:"dV1a",type:"multi",text:"유전적 변이에 해당하는 것을 모두 고르시오.",
+  choices:["기린의 털 색깔과 무늬","홍학 깃털의 붉은색","돌연변이로 태어난 흰색 깃털 공작","운동선수의 발달한 근육"],ans:[0,2],
+  explain:"홍학의 붉은 깃털은 먹이(환경), 운동선수의 근육은 단련(환경)에 의한 비유전적 변이로 유전되지 않는다."},
+ {id:"dV1b",type:"ox",text:"비유전적 변이도 여러 세대 반복되면 진화의 원동력이 된다.",ans:[1],
+  explain:"비유전적 변이는 자손에게 유전되지 않으므로 진화와 관계가 없다."}
+]},
+
+V2:{t:"변이의 원인 — 돌연변이와 유성생식", tool:"tool-var", html:`
+<p><b>돌연변이</b> : DNA에 변화가 생겨 부모에게 없던 형질이 새로 나타나는 현상. <b>생식세포</b>에 생긴 것은 자손에게 유전될 수 있다.</p>
+<p><b>유성생식</b> : ① 감수 1분열 중기에 상동염색체가 <b>무작위 배열 후 분리</b> → 다양한 생식세포 ② <b>수정</b>에서 암수 생식세포가 무작위 결합 → 자손의 조합이 다양해짐.</p>
+<p>상동염색체 n쌍 → 생식세포 <b>2ⁿ</b>종류. 사람은 23쌍이므로 <b>2²³</b>종류, 자손의 조합은 2²³×2²³ ≈ <b>70조</b>.</p>`,
+drill:[
+ {id:"dV2a",type:"mc",text:"상동염색체를 3쌍 가진 생물이 만들 수 있는 생식세포의 종류는?",
+  choices:["3종류","6종류","8종류","9종류"],ans:[2],
+  explain:"2ⁿ이므로 2³=8종류다. (2쌍이면 2²=4종류)"},
+ {id:"dV2b",type:"mc",text:"유성생식이 유전적 다양성을 높이는 직접적인 까닭으로 옳은 것은?",
+  choices:["세포가 빠르게 분열하기 때문","감수분열에서 상동염색체가 무작위로 배열·분리되고 수정도 무작위이기 때문","환경이 계속 변하기 때문","돌연변이가 반드시 일어나기 때문"],ans:[1],
+  explain:"무작위 배열·분리와 무작위 수정이 겹쳐 조합의 수가 폭발적으로 늘어난다."}
+]},
+
+N1:{t:"자연선택의 뜻과 과정", tool:"tool-bead", html:`
+<p><b>자연선택</b> = 환경에 적응하기 유리한 형질을 가진 개체가 더 잘 살아남아 <b>자손을 더 많이 남기는</b> 과정.</p>
+<p>과정 : 다양한 변이 존재 → 눈에 잘 띄는 개체가 많이 잡아먹힘 → 눈에 덜 띄는 개체가 더 많이 살아남음 → 세대가 지날수록 그 개체수 증가.</p>
+<p><b>핵심 원칙 3가지</b><br>① 같은 변이라도 <b>환경에 따라</b> 유리할 수도 불리할 수도 있다.<br>② 돌연변이는 보통 불리하지만 환경이 변해 유리해지면 진화의 원인이 된다.<br>③ 자연선택은 <b>이미 있는 변이 중에서 고르는 것</b>이지, 환경이 변이를 <b>만들어 내는</b> 것이 아니다.</p>`,
+drill:[
+ {id:"dN1a",type:"ox",text:"어떤 환경에서도 항상 생존에 유리한 형질이 존재한다.",ans:[1],
+  explain:"자연선택의 기준은 그때의 환경이다. 같은 형질도 환경이 바뀌면 불리해질 수 있다."},
+ {id:"dN1b",type:"mc",text:"자연선택이 일어나기 위해 반드시 필요한 조건은?",
+  choices:["집단 내에 유전되는 변이가 있어야 한다","모든 개체의 형질이 같아야 한다","환경이 전혀 변하지 않아야 한다","개체수가 적어야 한다"],ans:[0],
+  explain:"고를 대상(유전되는 변이)이 없으면 자연선택이 일어날 수 없다."}
+]},
+
+N2:{t:"자연선택의 사례 — 나방·항생제·딱정벌레", tool:"tool-moth", html:`
+<p><b>나방(공업암화)</b> : 지의류가 있어 나무줄기가 밝을 때는 <b>흰색 나방</b>이, 지의류가 사라져 어두울 때는 <b>검은색 나방</b>이 천적의 눈에 덜 띄어 유리하다.</p>
+<p><b>항생제 내성 세균</b> : 내성 변이는 <b>항생제와 무관하게 이미 존재</b>했다. 항생제는 그중 내성 개체를 <b>골라냈을 뿐</b>이다. 사용을 중단해도 내성 세균이 집단에서 즉시 사라지지 않는다.</p>
+<p><b>딱정벌레</b> : 산불로 토양이 검게 변하자 밝은색 개체가 새의 눈에 잘 띄어 많이 잡아먹히고, 어두운색 개체가 자연선택되었다.</p>
+<p><b>낫모양적혈구</b> : 보통은 불리하지만, <b>말라리아 발생 지역</b>에서는 말라리아에 잘 걸리지 않아 유리해져 유전자 빈도가 높다.</p>`,
+drill:[
+ {id:"dN2a",type:"ox",text:"항생제 내성 형질은 항생제를 사용했기 때문에 새로 생겨난 변이다.",ans:[1],
+  explain:"내성 변이는 우연한 돌연변이로 이미 존재했고, 항생제는 그것을 선택했을 뿐이다."},
+ {id:"dN2b",type:"mc",text:"지의류가 사라져 나무줄기가 어두워졌을 때 자연선택되는 나방과 그 까닭은?",
+  choices:["흰색 나방 — 햇빛을 잘 반사해서","흰색 나방 — 천적이 흰색을 싫어해서","검은색 나방 — 나무줄기와 색이 비슷해 눈에 덜 띄어서","검은색 나방 — 몸이 더 튼튼해서"],ans:[2],
+  explain:"천적(새)의 눈에 덜 띄는 쪽이 살아남는다. 배경색과의 대비가 기준이다."}
+]},
+
+E1:{t:"진화의 뜻과 성격", tool:"tool-darwin", html:`
+<p><b>진화</b> = 생물이 오랜 시간 동안 여러 세대를 거치며 <b>환경에 적응하여 변화</b>하는 현상.</p>
+<p><b>주의</b> — 진화는 ‘진보’가 아니다. 처음부터 <b>목적이나 방향</b>이 있는 것이 아니라, 그 시기 환경에 적합한 개체가 선택되는 것이다.</p>
+<p>따라서 “진화는 항상 일정한 방향으로 일어난다”, “한 번 진화한 종은 다시 진화하지 않는다”는 모두 <b>틀린</b> 문장이다.</p>`,
+drill:[
+ {id:"dE1a",type:"ox",text:"한 번 진화가 일어난 종은 더 이상 진화하지 않는다.",ans:[1],
+  explain:"환경이 계속 변하므로 진화도 계속 일어난다."},
+ {id:"dE1b",type:"ox",text:"진화는 미리 정해진 목표를 향해 일정한 방향으로 일어난다.",ans:[1],
+  explain:"진화에는 목적이나 방향성이 없다. 그때그때의 환경에 적합한 개체가 선택될 뿐이다."}
+]},
+
+E2:{t:"다윈의 자연선택설 5단계", tool:"tool-darwin", html:`
+<p><b>과잉 생산 → 변이 → 생존경쟁 → 자연선택 → 종의 분화</b></p>
+<table>
+<tr><td class="c"><b>과잉 생산</b></td><td>환경 조건·먹이에 비해 많은 수의 자손을 낳는다</td></tr>
+<tr><td class="c"><b>변이</b></td><td>같은 종 개체들 사이에 형태·기능의 다양한 변이가 나타난다</td></tr>
+<tr><td class="c"><b>생존경쟁</b></td><td>먹이·서식 공간·배우자를 두고 경쟁이 일어난다</td></tr>
+<tr><td class="c"><b>자연선택</b></td><td>환경에 적합한 개체가 살아남아 더 많은 자손을 남긴다</td></tr>
+<tr><td class="c"><b>종의 분화</b></td><td>반복되면 기존의 종과 다른 종으로 서서히 진화한다</td></tr></table>`,
+drill:[
+ {id:"dE2a",type:"order",text:"다윈의 자연선택설에 따른 진화 과정을 순서대로 클릭하시오.",
+  choices:["과잉 생산","변이","생존경쟁","자연선택","종의 분화"],ans:[0,1,2,3,4],
+  explain:"많이 낳고(과잉 생산) → 서로 다르고(변이) → 다투고(생존경쟁) → 적합한 개체가 살아남고(자연선택) → 새로운 종이 된다(종의 분화)."},
+ {id:"dE2b",type:"mc",text:"생존경쟁이 일어나는 대상으로 교과서에 제시된 것이 아닌 것은?",
+  choices:["먹이","서식 공간","배우자","기온"],ans:[3],
+  explain:"기온은 경쟁의 대상이 아니라 환경 조건이다."}
+]},
+
+E3:{t:"기린과 핀치 — 다윈의 사례", tool:"tool-darwin", html:`
+<p><b>기린</b> : 목 길이가 <b>처음부터 다양</b>했다 → 목이 짧은 기린은 높은 잎을 못 먹어 불리 → 목이 긴 기린이 살아남아 자손을 남기는 과정이 반복.</p>
+<p><b>갈라파고스 핀치</b> : 대륙에서 온 <b>한 종류</b>의 핀치가 여러 섬으로 이주 → 섬마다 먹이가 달라 그에 적합한 부리를 가진 개체가 자연선택 → 부리 모양과 크기가 다른 여러 종으로 진화. 각 핀치는 <b>공통 조상</b>을 가진다.</p>
+<p>곤충이 많은 섬 → 뾰족하고 가는 부리 / 단단한 씨앗이 많은 섬 → 크고 두꺼운 부리 / 선인장이 많은 섬 → 길고 뾰족한 부리</p>`,
+drill:[
+ {id:"dE3a",type:"ox",text:"갈라파고스 핀치의 부리 변이는 서로 다른 종의 집단에서 각각 발생한 것이다.",ans:[1],
+  explain:"공통 조상을 가진 같은 종 집단 안에서 나타난 변이가 섬마다 다르게 자연선택된 결과다."},
+ {id:"dE3b",type:"mc",text:"다윈의 설명에서 기린의 목 길이에 대한 전제로 옳은 것은?",
+  choices:["처음에는 모든 기린의 목이 짧았다","처음부터 목 길이가 다양했다","목을 늘리는 노력으로 길어졌다","목 길이는 환경에 따라 그때그때 변한다"],ans:[1],
+  explain:"‘처음에는 모두 짧았다 + 노력으로 길어졌다’는 라마르크의 용불용설이다."}
+]},
+
+E4:{t:"용불용설과 자연선택설의 차이", tool:"tool-darwin", html:`
+<table><tr><th></th><th>용불용설 (라마르크)</th><th>자연선택설 (다윈)</th></tr>
+<tr><th>처음 상태</th><td>모든 기린의 목이 <b>짧았다</b></td><td>목 길이가 <b>다양했다</b></td></tr>
+<tr><th>변화 원인</th><td>많이 쓰면 발달, 안 쓰면 퇴화 → <b>획득형질이 유전</b></td><td>유리한 개체가 살아남아 자손을 남김 → <b>자연선택</b></td></tr>
+<tr><th>평가</th><td>획득형질은 유전되지 않아 인정받지 못함. 단 진화를 최초로 체계화한 기여</td><td>오늘날의 설명. 단 당시엔 유전자를 몰라 변이의 원인·유전 원리를 설명 못 한 한계</td></tr></table>
+<p>구별 요령 — 문장에 <b>“노력했다 / 늘렸다 / 자주 사용했다”</b>가 있으면 용불용설, <b>“원래 다양했다 / 살아남았다”</b>가 있으면 자연선택설이다.</p>`,
+drill:[
+ {id:"dE4a",type:"mc",text:"“기린이 높은 가지의 잎을 먹으려 목을 계속 늘려 목이 길어졌고 그것이 자손에게 전해졌다.” 이 설명에 해당하는 것은?",
+  choices:["다윈의 자연선택설","라마르크의 용불용설","현대의 유전자풀 이론","유전적 부동"],ans:[1],
+  explain:"‘노력으로 얻은 형질(획득형질)이 유전된다’는 용불용설의 핵심 주장이다."},
+ {id:"dE4b",type:"ox",text:"다윈은 변이가 발생하는 원인과 자손에게 유전되는 원리를 명확히 설명하였다.",ans:[1],
+  explain:"당시에는 유전자의 역할이 밝혀지기 전이어서 그 부분을 설명하지 못한 것이 자연선택설의 한계였다."}
+]},
+
+E5:{t:"현대의 진화론 — 유전자풀", tool:"tool-darwin", html:`
+<p><b>유전자풀</b> = 특정 시기에 한 개체군의 모든 개체가 가진 <b>대립유전자 전체</b>. 개체군의 진화 = 유전자풀의 <b>대립유전자 빈도 변화</b>.</p>
+<p>변화 요인 : <b>돌연변이, 유전적 부동, 유전자 흐름, 자연선택</b></p>
+<ul><li><b>유전적 부동</b> — 개체군이 작을 때 홍수·산불·질병 등 우연한 사건으로 빈도가 급변</li>
+<li><b>유전자 흐름</b> — 개체의 이동으로 대립유전자가 유입·유출</li></ul>`,
+drill:[
+ {id:"dE5a",type:"mc",text:"개체군이 작을 때 산불 같은 우연한 사건으로 대립유전자 빈도가 급격히 변하는 현상은?",
+  choices:["유전자 흐름","유전적 부동","돌연변이","자연선택"],ans:[1],
+  explain:"우연 + 작은 개체군이 핵심 조건이다."},
+ {id:"dE5b",type:"ox",text:"개체군의 진화는 유전자풀을 구성하는 대립유전자의 빈도가 변하는 것을 의미한다.",ans:[0],
+  explain:"현대 진화론의 정의 그대로다."}
+]}
+};
+
+/* ===================== 그림 ===================== */
+const FIG_MOSQ = `<svg viewBox="0 0 520 200">
+<rect x="40" y="20" width="190" height="140" fill="#fff" stroke="#cbd5e1"/>
+<rect x="80" y="146" width="34" height="14" fill="#e8907f"/><text x="97" y="140" text-anchor="middle" font-size="11">10</text>
+<rect x="150" y="34" width="34" height="126" fill="#8fb3e0"/><text x="167" y="28" text-anchor="middle" font-size="11">90</text>
+<text x="97" y="176" text-anchor="middle" font-size="12">㉠</text><text x="167" y="176" text-anchor="middle" font-size="12">㉡</text>
+<text x="135" y="194" text-anchor="middle" font-size="12" font-weight="700">(가)</text>
+<rect x="290" y="20" width="190" height="140" fill="#fff" stroke="#cbd5e1"/>
+<rect x="330" y="27" width="34" height="133" fill="#e8907f"/><text x="347" y="21" text-anchor="middle" font-size="11">95</text>
+<rect x="400" y="153" width="34" height="7" fill="#8fb3e0"/><text x="417" y="147" text-anchor="middle" font-size="11">5</text>
+<text x="347" y="176" text-anchor="middle" font-size="12">㉠</text><text x="417" y="176" text-anchor="middle" font-size="12">㉡</text>
+<text x="385" y="194" text-anchor="middle" font-size="12" font-weight="700">(나)</text>
+<text x="22" y="90" font-size="11" fill="#4a5568" transform="rotate(-90 22 90)">비율(%)</text></svg>`;
+
+const FIG_BUT = `<svg viewBox="0 0 560 150">
+<circle cx="70" cy="72" r="52" fill="#eaf6ea" stroke="#8ec89a"/><text x="70" y="78" text-anchor="middle" font-size="14" font-weight="700">흰 100 %</text>
+<text x="150" y="60" text-anchor="middle" font-size="13" font-weight="700">(가)</text><path d="M120 72 L182 72" stroke="#c0392b" stroke-width="2" marker-end="url(#a1)"/>
+<circle cx="245" cy="72" r="52" fill="#eaf6ea" stroke="#8ec89a"/><text x="245" y="60" text-anchor="middle" font-size="12.5">검 10 %</text><text x="245" y="90" text-anchor="middle" font-size="12.5">흰 90 %</text>
+<text x="325" y="60" text-anchor="middle" font-size="13" font-weight="700">(나)</text><path d="M295 72 L357 72" stroke="#c0392b" stroke-width="2" marker-end="url(#a1)"/>
+<circle cx="420" cy="72" r="52" fill="#dbe7d3" stroke="#8ec89a"/><text x="420" y="60" text-anchor="middle" font-size="12.5">흰 10 %</text><text x="420" y="90" text-anchor="middle" font-size="12.5">검 90 %</text>
+<defs><marker id="a1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#c0392b"/></marker></defs></svg>`;
+
+const FIG_SEQ = `<svg viewBox="0 0 560 130">
+<rect x="20" y="20" width="150" height="80" fill="#eef2f8" stroke="#cbd5e1"/><text x="95" y="14" text-anchor="middle" font-size="12" font-weight="700">Ⅰ</text>
+<text x="95" y="55" text-anchor="middle" font-size="12">㉠ 많음</text><text x="95" y="76" text-anchor="middle" font-size="12">㉡ 소수</text>
+<text x="196" y="52" text-anchor="middle" font-size="11.5">항생제</text><text x="196" y="68" text-anchor="middle" font-size="11.5">사용</text>
+<path d="M172 78 L220 78" stroke="#c0392b" stroke-width="2" marker-end="url(#a2)"/>
+<rect x="225" y="20" width="110" height="80" fill="#eef2f8" stroke="#cbd5e1"/><text x="280" y="14" text-anchor="middle" font-size="12" font-weight="700">Ⅱ</text>
+<text x="280" y="65" text-anchor="middle" font-size="12">㉡ 만 남음</text>
+<text x="368" y="52" text-anchor="middle" font-size="11.5">항생제</text><text x="368" y="68" text-anchor="middle" font-size="11.5">사용 중단</text>
+<path d="M338 78 L400 78" stroke="#c0392b" stroke-width="2" marker-end="url(#a2)"/>
+<rect x="405" y="20" width="140" height="80" fill="#eef2f8" stroke="#cbd5e1"/><text x="475" y="14" text-anchor="middle" font-size="12" font-weight="700">Ⅲ</text>
+<text x="475" y="55" text-anchor="middle" font-size="12">㉡ 많음</text><text x="475" y="76" text-anchor="middle" font-size="12">㉠ 조금 회복</text>
+<defs><marker id="a2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#c0392b"/></marker></defs></svg>`;
+
+/* ===================== 문항 ===================== */
+const QUIZ = [
+{id:"q1",type:"mc",cons:["E1"],
+ text:"생물의 진화에 대한 설명으로 옳은 것만을 보기에서 있는 대로 고른 것은?",
+ bogi:["ㄱ. 진화는 항상 일정한 방향으로 일어난다.","ㄴ. 한 번 진화가 일어난 종은 다시 진화가 일어나지 않는다.","ㄷ. 진화는 오랜 세월 동안 생물의 몸 구조나 특성이 변하는 현상이다."],
+ choices:["ㄱ","ㄴ","ㄷ","ㄱ, ㄴ","ㄱ, ㄷ"],ans:[2],
+ explain:"ㄱ. 틀리다. 진화에는 <b>목적도 방향도 없다</b>. 그때의 환경에 적합한 개체가 선택될 뿐이다.<br>ㄴ. 틀리다. 환경은 계속 변하므로 진화도 계속 일어난다.<br>ㄷ. 옳다. 진화의 정의 그대로다.<br>따라서 ㄷ만 옳아 정답은 ③."},
+
+{id:"q2",type:"mc",cons:["V2","N1"],
+ text:"변이와 자연선택에 대한 설명으로 옳은 것만을 보기에서 있는 대로 고른 것은?",
+ bogi:["ㄱ. 변이를 일으키는 원인에는 돌연변이가 있다.","ㄴ. 환경에 관계 없이 자연선택되는 생물은 일정하다.","ㄷ. 집단 내에서 자연선택된 형질의 유전자 비율은 감소한다."],
+ choices:["ㄱ","ㄴ","ㄷ","ㄱ, ㄴ","ㄴ, ㄷ"],ans:[0],
+ explain:"ㄱ. 옳다. 변이의 원인은 <b>돌연변이</b>와 <b>유성생식</b>이다.<br>ㄴ. 틀리다. 자연선택의 기준은 <b>그때의 환경</b>이므로, 환경이 바뀌면 선택되는 형질도 바뀐다.<br>ㄷ. 틀리다. 자연선택된 형질은 살아남아 더 많은 자손을 남기므로 집단 내 비율이 <b>증가</b>한다.<br>따라서 ㄱ만 옳아 정답은 ①."},
+
+{id:"q3",type:"order",cons:["E2"],
+ text:"다윈의 자연선택설에 따른 진화 과정이다. <b>순서대로</b> 클릭하시오.",
+ choices:["과잉 생산","변이","생존경쟁","자연선택","종의 분화"],ans:[0,1,2,3,4],
+ explain:"<b>과잉 생산 → 변이 → 생존경쟁 → 자연선택 → 종의 분화</b>.<br>환경이 감당할 수 있는 것보다 많은 자손을 낳고(과잉 생산), 그 자손들은 서로 조금씩 다르며(변이), 먹이·서식 공간·배우자를 두고 다투는데(생존경쟁), 그중 환경에 더 적합한 개체가 살아남아 자손을 더 남기고(자연선택), 이것이 여러 세대 반복되면 원래 종과 다른 종이 된다(종의 분화).<br>교재 문제에서는 가운데 두 칸(변이·자연선택)을 비워 두고 묻는 경우가 많다."},
+
+{id:"q4",type:"mc",cons:["E3"],
+ text:"그림은 갈라파고스 제도에 사는, 부리의 모양이 다른 두 핀치(단단한 씨앗을 먹는 핀치 · 선인장을 먹는 핀치)를 나타낸 것이다. 이에 대한 설명으로 옳은 것만을 보기에서 있는 대로 고른 것은?",
+ bogi:["ㄱ. 핀치 무리 내에서 변이가 나타났다.","ㄴ. 섬에 풍부한 먹이 종류에 따라 부리 모양이 다른 핀치가 자연선택되었다.","ㄷ. 같은 조상으로부터 유래된 핀치도 서로 다른 환경에 적응하는 과정에서 형태가 변할 수 있다."],
+ choices:["ㄱ","ㄴ","ㄱ, ㄴ","ㄱ, ㄷ","ㄱ, ㄴ, ㄷ"],ans:[4],
+ explain:"세 문장 모두 옳다.<br>ㄱ. 대륙에서 온 한 종류의 핀치 무리 안에 부리 모양의 <b>변이</b>가 있었다.<br>ㄴ. 섬마다 먹이가 달라 그 먹이에 적합한 부리를 가진 개체가 <b>자연선택</b>되었다.<br>ㄷ. 핀치들은 <b>공통 조상</b>을 가지지만 서로 다른 환경에 적응하면서 형태가 달라졌다. 이것이 종의 분화다.<br>따라서 정답은 ⑤."},
+
+{id:"q5",type:"mc",cons:["E4"],
+ text:"다음은 기린의 목이 길어지게 된 진화 과정에 대한 두 가지 가설이다. 옳은 것만을 보기에서 있는 대로 고른 것은?<br><span style='font-weight:400'>(가) 원래 기린의 목 길이는 짧았으나 높은 가지에 있는 잎을 먹기 위해 노력하는 과정에서 목이 길어진 거야.<br>(나) 원래 기린의 목 길이는 다양했으며 목이 짧은 기린보다 목이 긴 기린이 높은 가지의 잎을 먹을 수 있어 살아남은 거야.</span>",
+ bogi:["ㄱ. (가)는 다윈이 주장한 진화론이다.","ㄴ. (나)에서 자연선택이 일어난다.","ㄷ. (나)에서 개체 간 변이는 다음 세대로 유전된다."],
+ choices:["ㄱ","ㄴ","ㄱ, ㄴ","ㄴ, ㄷ","ㄱ, ㄴ, ㄷ"],ans:[3],
+ explain:"(가)는 <b>라마르크의 용불용설</b>, (나)는 <b>다윈의 자연선택설</b>이다.<br>ㄱ. 틀리다. ‘처음에는 모두 짧았다 + 노력으로 길어졌다’는 용불용설이다. 다윈은 (나)를 주장했다.<br>ㄴ. 옳다. 유리한 개체가 살아남는 것이 자연선택이다.<br>ㄷ. 옳다. 자연선택설에서 개체 간 변이는 <b>유전적 변이</b>이므로 자손에게 전달된다. 이것이 여러 세대 누적되어 진화가 된다.<br>따라서 ㄴ, ㄷ이 옳아 정답은 ④."},
+
+{id:"q6",type:"mc",cons:["N2"],
+ text:"그림은 항생제 내성 세균 집단이 출현하는 과정을 나타낸 것이다. 이에 대한 설명으로 옳은 것만을 보기에서 있는 대로 고른 것은?",
+ bogi:["ㄱ. 항생제 내성 형질은 항생제 사용으로 나타난 변이이다.","ㄴ. 항생제 사용으로 항생제 내성 세균이 자연선택되었다.","ㄷ. 항생제 사용을 중단하면 항생제 내성 세균이 집단에서 사라진다."],
+ choices:["ㄱ","ㄴ","ㄱ, ㄴ","ㄴ, ㄷ","ㄱ, ㄴ, ㄷ"],ans:[1],
+ explain:"ㄱ. 틀리다. <b>이 단원 최대의 함정</b>이다. 내성 변이는 자연 상태에서 <b>우연한 돌연변이로 이미 존재</b>했다. 항생제가 변이를 만든 것이 아니라, 이미 있던 변이 중 내성 개체를 <b>골라낸</b> 것이다.<br>ㄴ. 옳다. 항생제라는 환경에서 내성 세균이 살아남아 자손을 남겼으므로 자연선택이다.<br>ㄷ. 틀리다. 사용을 중단해도 이미 늘어난 내성 세균이 집단에서 곧바로 사라지지는 않는다.<br>따라서 ㄴ만 옳아 정답은 ②."},
+
+{id:"q7",type:"mc",cons:["E3","E2"],
+ text:"그림은 다윈의 자연선택설에 따라 기린이 긴 목을 가지게 된 과정 (가)→(나)→(다)를 나타낸 것이다. [(가) 다양한 목 길이의 기린 / (나) 높은 곳의 잎을 두고 경쟁 / (다) 목이 긴 기린이 자손을 남김] 옳은 것만을 보기에서 있는 대로 고른 것은?",
+ bogi:["ㄱ. (가)에서 기린의 목 길이는 다양하다.","ㄴ. (나)에서 생존경쟁이 일어난다.","ㄷ. (다)에서 높은 곳의 먹이를 먹기에 유리한 목이 긴 기린이 목이 짧은 기린보다 더 많은 자손을 남긴다."],
+ choices:["ㄱ","ㄴ","ㄱ, ㄴ","ㄱ, ㄷ","ㄱ, ㄴ, ㄷ"],ans:[4],
+ explain:"세 문장 모두 옳다. 다윈의 설명은 <b>변이 → 생존경쟁 → 자연선택</b>의 순서로 진행된다.<br>ㄱ. 자연선택설의 출발점은 ‘처음부터 목 길이가 <b>다양</b>했다’는 것이다.<br>ㄴ. 높은 곳의 먹이를 두고 개체들 사이에 생존경쟁이 일어난다.<br>ㄷ. 유리한 개체가 더 많이 살아남아 <b>더 많은 자손</b>을 남기는 것이 자연선택의 핵심이다.<br>정답은 ⑤."},
+
+{id:"q8",type:"mc",cons:["N2","N1"],fig:FIG_MOSQ,
+ text:"그림은 어떤 모기 개체군에서 살충제 사용에 따른 살충제 내성이 없는 모기 ㉠과 살충제 내성이 있는 모기 ㉡의 비율 변화를 나타낸 것이다. 옳은 것만을 보기에서 있는 대로 고른 것은?",
+ bogi:["ㄱ. 살충제를 사용한 환경은 (가)이다.","ㄴ. (나)일 때 이 모기 개체군에는 살충제 내성에 대한 변이가 있다.","ㄷ. (나)에서 (가)로 환경이 변할 때 자연선택이 일어난다."],
+ choices:["ㄱ","ㄴ","ㄱ, ㄴ","ㄱ, ㄷ","ㄱ, ㄴ, ㄷ"],ans:[4],
+ explain:"(가)는 내성 모기 ㉡이 90 %, (나)는 내성 없는 모기 ㉠이 95 %다.<br>ㄱ. 옳다. 살충제를 쓰면 내성 개체가 살아남아 비율이 높아지므로, <b>내성 비율이 높은 (가)</b>가 살충제를 사용한 환경이다.<br>ㄴ. 옳다. (나)에서도 내성 모기 ㉡이 <b>5 %</b> 존재한다. 즉 내성 변이는 살충제를 쓰기 전부터 <b>이미 있었다</b>. 이 5 %가 바로 자연선택이 고를 수 있는 재료다.<br>ㄷ. 옳다. (나) → (가)는 살충제를 쓰기 시작한 변화이며, 그 결과 내성 개체가 선택되어 비율이 뒤집혔다. 이것이 자연선택이다.<br>정답은 ⑤."},
+
+{id:"q9",type:"order",cons:["E2"],
+ text:"다음은 다윈의 자연선택설에 의한 진화 과정을 순서 없이 나타낸 것이다. <b>순서대로</b> 클릭하시오.",
+ choices:["살고 있는 환경 조건이나 먹이에 비해 많은 수의 자손을 낳는다. 이때 개체들 사이에서 다양한 변이가 나타난다.",
+   "개체들 사이에서 먹이나 서식지 등에 대해 생존경쟁이 일어난다.",
+   "환경에 적응하기 유리한 형질을 가진 개체가 살아남는다.",
+   "환경에 더 잘 적응한 개체가 생존에 유리한 형질을 자손에게 전달하며, 이 과정이 반복되어 진화한다."],
+ ans:[0,1,2,3],
+ explain:"교재의 (라)→(나)→(가)→(다) 순서에 해당한다.<br><b>과잉 생산과 변이</b>(많이 낳고 서로 다름) → <b>생존경쟁</b>(먹이·서식지를 두고 다툼) → <b>자연선택</b>(유리한 개체가 살아남음) → <b>형질 전달과 진화</b>(자손에게 전달되고 반복됨).<br>첫 항목에 ‘과잉 생산’과 ‘변이’가 함께 들어 있는 것에 주의한다."},
+
+{id:"q10",type:"mc",cons:["N2"],
+ text:"그림은 아프리카에서 낫모양적혈구 유전자 빈도와 말라리아가 많이 발생하는 지역을 나타낸 것이다(두 지역이 거의 겹친다). 옳은 것만을 보기에서 있는 대로 고른 것은?",
+ bogi:["ㄱ. 말라리아에 의해 낫모양적혈구빈혈증이 발생한다.","ㄴ. 낫모양적혈구빈혈증은 다음 세대에 유전되지 않는다.","ㄷ. 낫모양적혈구빈혈증 환자는 정상인에 비해 말라리아에 걸릴 확률이 낮다."],
+ choices:["ㄱ","ㄴ","ㄷ","ㄱ, ㄴ","ㄴ, ㄷ"],ans:[2],
+ explain:"ㄱ. 틀리다. 인과가 반대다. 낫모양적혈구빈혈증은 <b>헤모글로빈 유전자의 돌연변이</b>로 발생하는 것이지 말라리아가 원인이 아니다.<br>ㄴ. 틀리다. 유전자 돌연변이에 의한 것이므로 <b>유전된다</b>. 유전되기 때문에 특정 지역에서 빈도가 높게 유지될 수 있다.<br>ㄷ. 옳다. 말라리아원충은 낫모양적혈구에서 증식하지 못하므로 말라리아에 잘 걸리지 않는다. 그래서 말라리아 발생 지역에서는 <b>불리하던 형질이 오히려 유리해져</b> 자연선택된다.<br>정답은 ③."},
+
+{id:"q11",type:"mc",cons:["N1","V2"],fig:FIG_BUT,
+ text:"그림은 어떤 나비 집단에서 날개 색깔에 따른 개체수 비율이 시간에 따라 변화되는 과정을 나타낸 것이다. 옳은 것만을 보기에서 있는 대로 고른 것은? (단, 이 집단은 외부와의 개체 출입이 없다.)",
+ bogi:["ㄱ. (가)에서 돌연변이가 일어난다.","ㄴ. (나)에서 자연선택이 일어난다.","ㄷ. 검은색 날개 나비는 어떠한 환경에서도 생존경쟁에 유리하다."],
+ choices:["ㄴ","ㄱ, ㄴ","ㄱ, ㄷ","ㄴ, ㄷ","ㄱ, ㄴ, ㄷ"],ans:[1],
+ explain:"ㄱ. 옳다. 처음에는 흰색 100 %였는데 (가)를 거치며 검은색이 10 % <b>새로 나타났다</b>. 외부에서 개체가 들어오지 않았으므로 새로운 형질의 출처는 <b>돌연변이</b>뿐이다.<br>ㄴ. 옳다. (나)에서 검은색 비율이 10 %→90 %로 뒤집혔다. 이미 있던 변이 중 유리한 쪽이 늘어난 것이므로 자연선택이다.<br>ㄷ. 틀리다. 검은색이 유리해진 것은 그 <b>환경에서</b>일 뿐이다. ‘어떠한 환경에서도’라는 표현은 자연선택의 원리에 어긋난다.<br>따라서 ㄱ, ㄴ이 옳아 정답은 ②."},
+
+{id:"q12",type:"mc",cons:["N2","N1"],
+ text:"표는 어떤 지역에서 산불이 일어나기 전과 후 딱정벌레 집단의 몸 색깔 비율을 조사한 것이다.<br><span style='font-weight:400'>밝은색 : 산불 전 60 % → 산불 후 10 % &nbsp;|&nbsp; 어두운색 : 산불 전 40 % → 산불 후 90 %</span><br>옳은 것만을 보기에서 있는 대로 고른 것은?",
+ bogi:["ㄱ. 산불이 일어난 후 자연선택이 일어났다.","ㄴ. 산불이 일어나기 전에도 몸 색깔에 대한 변이가 있었다.","ㄷ. 산불이 일어난 후에는 어두운색을 가진 딱정벌레가 천적인 새의 눈에 잘 띈다."],
+ choices:["ㄴ","ㄱ, ㄴ","ㄱ, ㄷ","ㄴ, ㄷ","ㄱ, ㄴ, ㄷ"],ans:[1],
+ explain:"ㄱ. 옳다. 산불로 토양이 검게 변한 뒤 어두운색 비율이 40 %→90 %로 늘었다. 환경 변화에 따라 유리한 개체가 살아남은 자연선택이다.<br>ㄴ. 옳다. 산불 전에도 밝은색 60 %, 어두운색 40 %로 <b>이미 두 가지 변이가 있었다</b>. 자연선택은 없던 형질을 만들지 못한다.<br>ㄷ. 틀리다. 반대다. 토양이 검게 변했으므로 <b>어두운색이 눈에 덜 띄고</b>, 밝은색이 잘 띄어 많이 잡아먹혔다.<br>따라서 ㄱ, ㄴ이 옳아 정답은 ②."},
+
+{id:"q13",type:"mc",cons:["V1","V2","N1"],
+ text:"다음은 변이와 진화에 대한 내용이다.<br><span style='font-weight:400'>무당벌레는 같은 종이라도 딱지날개 색깔과 무늬가 조금씩 다르다. 이것은 <b>㉠</b>의 차이로 발현되는 형질이 다르게 나타나기 때문이다. 이러한 변이 중 환경에 유리한 변이를 가진 개체가 살아남아 더 많은 자손을 남기는 과정을 <b>㉡</b>이라고 한다.</span><br>옳은 것만을 보기에서 있는 대로 고른 것은?",
+ bogi:["ㄱ. ㉠의 차이는 다음 세대에 유전된다.","ㄴ. ㉠의 차이가 발생하는 원인 중에는 돌연변이와 유성생식이 있다.","ㄷ. ㉡은 자연선택이다."],
+ choices:["ㄴ","ㄱ, ㄴ","ㄱ, ㄷ","ㄴ, ㄷ","ㄱ, ㄴ, ㄷ"],ans:[4],
+ explain:"㉠은 <b>유전자</b>, ㉡은 <b>자연선택</b>이다.<br>ㄱ. 옳다. 유전자의 차이로 나타나는 변이는 <b>유전적 변이</b>이므로 다음 세대로 전달된다.<br>ㄴ. 옳다. 유전자의 유전정보에 변화를 일으키는 요인이 <b>돌연변이</b>와 <b>유성생식</b>이다.<br>ㄷ. 옳다. ‘유리한 변이를 가진 개체가 살아남아 더 많은 자손을 남기는 과정’이 자연선택의 정의다.<br>정답은 ⑤."},
+
+{id:"q14",type:"mc",cons:["N2"],fig:FIG_SEQ,
+ text:"그림은 어떤 세균 집단에서 항생제 내성 세균의 비율 변화를 나타낸 것이다. ㉠과 ㉡은 각각 항생제 내성이 없는 세균과 항생제 내성 세균 중 하나이다. 옳은 것만을 보기에서 있는 대로 고른 것은?",
+ bogi:["ㄱ. ㉠은 항생제 내성 세균이다.","ㄴ. Ⅰ → Ⅱ 과정에서 자연선택이 일어났다.","ㄷ. (항생제 내성이 없는 세균 수 / 전체 세균 수)의 비율은 Ⅰ보다 Ⅲ에서 크다."],
+ choices:["ㄱ","ㄴ","ㄷ","ㄱ, ㄴ","ㄴ, ㄷ"],ans:[1],
+ explain:"항생제를 사용한 Ⅱ에서 살아남은 쪽이 <b>내성 세균</b>이다. 그림에서 Ⅱ에 남은 것은 ㉡이므로 <b>㉡이 내성 세균</b>, ㉠이 내성 없는 세균이다.<br>ㄱ. 틀리다. ㉠이 아니라 ㉡이 내성 세균이다.<br>ㄴ. 옳다. Ⅰ→Ⅱ에서 항생제라는 환경에 의해 내성 세균만 살아남았으므로 자연선택이다.<br>ㄷ. 틀리다. Ⅰ에서는 내성 없는 세균 ㉠이 대부분이었으므로 그 비율이 높다. Ⅲ에서는 사용을 중단해 ㉠이 조금 회복되었을 뿐 여전히 ㉡이 많으므로, 그 비율은 <b>Ⅰ에서 더 크다</b>.<br>정답은 ②."},
+
+{id:"q15",type:"mc",cons:["N2","V2"],
+ text:"그림은 살충제 살포에 따른 해충 집단의 변화 과정이다. 1세대에는 A와 B가 섞여 있고, 살충제 살포 후 A가 죽어 2세대에는 B가 많아지며, 3세대에는 B가 대부분이다. 옳은 것만을 보기에서 있는 대로 고른 것은?",
+ bogi:["ㄱ. 1세대 해충 집단의 변이는 살충제에 의해 발생하였다.","ㄴ. 2세대 집단에서 A 개체와 B 개체의 염기서열은 다르다.","ㄷ. 3세대 이후에는 환경 변화가 생기더라도 B 개체수가 A 개체수보다 항상 많다."],
+ choices:["ㄱ","ㄴ","ㄷ","ㄱ, ㄴ","ㄴ, ㄷ"],ans:[1],
+ explain:"ㄱ. 틀리다. 변이는 살충제를 뿌리기 <b>전부터</b> 1세대 집단에 있었다. 살충제는 그 변이를 골라냈을 뿐이다.<br>ㄴ. 옳다. A와 B는 살충제에 대한 반응이 다른 <b>유전적 변이</b>이므로 DNA의 염기서열이 다르다.<br>ㄷ. 틀리다. ‘환경 변화가 생기더라도 항상’이 틀렸다. 살충제를 쓰지 않는 환경으로 바뀌면 내성이 더 이상 유리하지 않을 수 있다.<br>정답은 ②."},
+
+{id:"q16",type:"mc",cons:["E3"],
+ text:"그림은 갈라파고스 제도의 각 섬에 서식하는 핀치들의 부리 모양(선인장·곤충·씨앗·나뭇잎·열매를 먹는 핀치)을 나타낸 것이다. 옳은 것만을 보기에서 있는 대로 고른 것은?",
+ bogi:["ㄱ. 부리 모양의 변이는 서로 다른 종의 집단에서 발생한 것이다.","ㄴ. 먹이 형태에 적합한 부리를 가진 핀치가 자연선택되었다.","ㄷ. 갈라파고스 제도에 사는 핀치의 진화 과정은 자연선택으로 설명할 수 있다."],
+ choices:["ㄴ","ㄱ, ㄴ","ㄱ, ㄷ","ㄴ, ㄷ","ㄱ, ㄴ, ㄷ"],ans:[3],
+ explain:"ㄱ. 틀리다. 핀치들은 <b>공통 조상</b>을 가진 <b>같은 종</b>의 무리에서 출발했고, 그 안에 있던 부리 모양의 변이가 섬마다 다르게 선택된 것이다. 서로 다른 종에서 각각 생긴 변이가 아니다.<br>ㄴ. 옳다. 섬마다 풍부한 먹이가 달라 그 먹이를 먹기에 유리한 부리를 가진 개체가 살아남았다.<br>ㄷ. 옳다. 이것이 다윈이 자연선택설의 근거로 든 대표 사례다.<br>따라서 ㄴ, ㄷ이 옳아 정답은 ④."},
+
+{id:"q17",type:"multi",cons:["V1"],
+ text:"다음 중 <b>유전적 변이</b>에 해당하는 것을 모두 고르시오.",
+ choices:["기린의 털 색깔과 무늬","홍학 깃털의 붉은색","돌연변이로 태어난 흰색 깃털 공작","운동선수의 발달한 근육","호랑나비의 다양한 날개 무늬와 색깔"],
+ ans:[0,2,4],
+ explain:"판단 기준은 하나 — <b>원인이 유전자인가, 환경인가</b>.<br>· 기린의 털 무늬, 흰색 깃털 공작(돌연변이), 호랑나비의 날개 무늬는 <b>유전자의 차이</b>로 나타나므로 유전적 변이이고 자손에게 전달된다.<br>· 홍학의 붉은 깃털은 <b>먹이의 종류와 양</b>이라는 환경 요인 때문이므로 비유전적 변이다. 그래서 다음 세대 홍학은 <b>회색으로 태어난다</b>.<br>· 운동선수의 근육은 <b>체력 단련</b>의 결과이므로 자손에게 유전되지 않는다."},
+
+{id:"q18",type:"mc",cons:["V2"],
+ text:"유성생식을 하는 생물에서 유전적 다양성이 커지는 과정으로 옳지 <u>않은</u> 것은?",
+ choices:["감수 1분열 중기에 상동염색체가 무작위로 배열되었다가 분리된다.",
+   "수정 과정에서 암수 생식세포가 무작위로 결합한다.",
+   "생식세포에 생긴 돌연변이가 자손에게 전달될 수 있다.",
+   "체세포에 생긴 돌연변이가 반드시 자손에게 전달된다.",
+   "같은 부모로부터 다양한 유전자 조합을 가진 자손이 만들어진다."],
+ ans:[3],
+ explain:"④가 틀렸다. 자손에게 전달될 수 있는 것은 <b>생식세포</b>에 생긴 돌연변이다. 체세포(피부·근육 등)에 생긴 돌연변이는 그 개체에만 영향을 줄 뿐 <b>자손에게 유전되지 않는다</b>.<br>①②는 유성생식이 다양성을 만드는 두 축(무작위 배열·분리 / 무작위 수정)이고, ③⑤는 옳은 설명이다."},
+
+{id:"q19",type:"mc",cons:["V2"],
+ text:"사람은 23쌍의 상동염색체를 가진다. 이에 대한 설명으로 옳은 것은?",
+ choices:["만들어지는 생식세포의 종류는 23가지이다.",
+   "만들어지는 생식세포의 종류는 2²³가지이다.",
+   "만들어지는 생식세포의 종류는 23²가지이다.",
+   "부모로부터 만들어지는 자손의 유전자 조합은 46가지이다.",
+   "무성생식을 하는 생물보다 유전적 다양성이 낮다."],
+ ans:[1],
+ explain:"상동염색체가 n쌍이면 무작위 배열·분리로 <b>2ⁿ</b>종류의 생식세포가 만들어진다. 사람은 n=23이므로 <b>2²³</b>종류다.<br>부모가 각각 2²³종류를 만들고 수정도 무작위이므로 자손의 유전자 조합은 2²³×2²³ = <b>약 70조</b>가 된다. 이것이 유성생식이 유전적 다양성을 확보하는 방식이며, 무성생식보다 다양성이 <b>높다</b>(⑤ 틀림)."},
+
+{id:"q20",type:"mc",cons:["E4"],
+ text:"용불용설과 자연선택설의 가장 결정적인 차이로 옳은 것은?",
+ choices:["진화가 일어나는 데 걸리는 시간",
+   "생존경쟁이 일어나는지 여부",
+   "후천적으로 얻은 획득형질이 자손에게 유전되는지 여부",
+   "환경이 변하는지 여부",
+   "생물이 많은 자손을 낳는지 여부"],
+ ans:[2],
+ explain:"③이 옳다. 용불용설은 <b>많이 써서 발달한 형질(획득형질)이 자손에게 유전된다</b>고 보았고, 자연선택설은 <b>원래 있던 유전적 변이 중 유리한 것이 선택된다</b>고 본다.<br>오늘날 유전자의 변화가 없는 획득형질은 유전되지 않는다는 것이 밝혀져 용불용설은 인정받지 못한다. 다만 라마르크는 진화를 <b>최초로 체계적으로 설명</b>하여 진화론 확립에 기여했다는 평가를 받는다."},
+
+{id:"q21",type:"ox",cons:["V1"],
+ text:"홍학 깃털의 붉은색은 다음 세대로 유전되므로 진화의 원동력이 된다.",
+ ans:[1],
+ explain:"틀린 문장이다. 홍학 깃털의 붉은색은 <b>먹이의 종류와 양</b>이라는 환경 요인에 의한 <b>비유전적 변이</b>다. 유전자와 관계가 없으므로 다음 세대로 유전되지 않으며, 실제로 어린 홍학은 <b>회색</b>으로 태어나 자라면서 먹이에 따라 붉어진다.<br>진화의 원동력이 되는 것은 <b>유전적 변이</b>뿐이다."},
+
+{id:"q22",type:"ox",cons:["N1"],
+ text:"같은 변이라도 어떤 환경에서는 생존에 유리하게, 다른 환경에서는 불리하게 작용할 수 있다.",
+ ans:[0],
+ explain:"옳은 문장이다. 나방의 날개 색이 대표적이다. 나무줄기가 밝을 때는 흰색이, 어두울 때는 검은색이 유리하다. 낫모양적혈구도 보통은 불리하지만 말라리아 발생 지역에서는 유리하다.<br>즉 <b>절대적으로 우수한 형질은 없고</b>, 자연선택의 기준은 언제나 <b>그때의 환경</b>이다."},
+
+{id:"q23",type:"ox",cons:["N1","V2"],
+ text:"돌연변이는 일반적으로 생존에 유리하기 때문에 진화의 원인이 된다.",
+ ans:[1],
+ explain:"틀린 문장이다. 돌연변이는 <b>일반적으로 생존에 불리</b>하다. 다만 <b>환경이 변하여 그 돌연변이가 유리해지면</b> 자연선택되어 진화의 원인이 된다.<br>낫모양적혈구 유전자가 좋은 예다. 보통은 심한 빈혈을 일으켜 불리하지만, 말라리아가 많은 환경에서는 오히려 생존에 유리해진다."},
+
+{id:"q24",type:"mc",cons:["N1"],
+ text:"흰색 도화지 위에 빨간색·파란색·노란색·흰색 털실 구슬을 10개씩 놓고, 눈에 먼저 띄는 것을 집어낸 뒤 남은 구슬을 남은 수만큼 더 놓는 과정을 반복하였다. 3회 시행 후 흰색 구슬만 남았고, 도화지를 노란색으로 바꾸자 노란색 구슬이 가장 많이 남았다. 이 실험에 대한 해석으로 옳지 <u>않은</u> 것은?",
+ choices:["털실 구슬의 색깔은 변이에, 도화지 색깔은 환경에 해당한다.",
+   "구슬을 집어내는 과정은 포식자 등에 의한 생존경쟁에 비유한 것이다.",
+   "남은 수만큼 구슬을 더 놓는 것은 생존한 개체가 자손을 남기는 것을 반영한 것이다.",
+   "도화지를 바꾸었을 때 남는 구슬의 색이 달라진 것은 환경이 변하면 유리한 변이도 달라짐을 뜻한다.",
+   "흰색 구슬이 많이 남은 것은 흰색이 모든 환경에서 가장 우수한 형질이기 때문이다."],
+ ans:[4],
+ explain:"⑤가 틀렸다. 흰색이 많이 남은 것은 <b>도화지가 흰색이었기 때문</b>이다. 도화지를 노란색으로 바꾸자 이번에는 <b>노란색</b> 구슬이 가장 많이 남았다. 즉 이 실험이 보여 주는 결론은 정확히 그 반대 — <b>모든 환경에서 우수한 형질은 없다</b>는 것이다.<br>①~④는 모의실험의 각 요소가 무엇에 대응하는지를 옳게 설명한 것이다. 구슬 색=변이, 도화지=환경, 집어내기=생존경쟁, 남은 수만큼 추가=자손 남기기."}
+];
+
+/* ===================== 공용 엔진 ===================== */
+const $=(s,r)=>(r||document).querySelector(s);
+const $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const MARKS=["①","②","③","④","⑤","⑥","⑦","⑧"];
+const eqSet=(a,b)=>a.length===b.length&&[...a].sort((x,y)=>x-y).join()===[...b].sort((x,y)=>x-y).join();
+const eqSeq=(a,b)=>a.length===b.length&&a.join()===b.join();
+const KEY="tonghap2_I102_v1";
+function shuffled(n){const a=Array.from({length:n},(_,i)=>i);
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+$$("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{
+  $$("nav.tabs button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");
+  $$("section.tab").forEach(s=>s.classList.remove("on"));
+  $("#tab-"+b.dataset.tab).classList.add("on");
+  window.scrollTo({top:0,behavior:"smooth"});
+}));
+function goTab(name){ $$("nav.tabs button").forEach(b=>{ if(b.dataset.tab===name) b.click(); }); }
+
+/* ---------- 도구 1 : 변이 판별기 ---------- */
+const VARS=[
+ {n:"기린의 털 색깔과 무늬",g:1,d:"기린마다 다르게 나타나며 <b>유전자의 차이</b>로 결정된다. 자손에게 전달된다."},
+ {n:"흰색 깃털 공작",g:1,d:"푸른색 깃털 무리에서 <b>돌연변이</b>로 우연히 태어났다. 돌연변이는 유전자의 변화이므로 유전적 변이다."},
+ {n:"비둘기의 깃털 색깔",g:1,d:"밝은색과 어두운색 비둘기 사이에서 얼룩 깃털 비둘기가 태어난다. 유전자 조합의 차이다."},
+ {n:"호랑나비의 날개 무늬",g:1,d:"같은 종 안에서 나타나는 <b>유전적 변이</b>의 대표적인 예다."},
+ {n:"무당벌레의 딱지날개 무늬",g:1,d:"같은 종이라도 무늬가 다른 것은 <b>유전자의 차이</b>로 발현되는 형질이 다르기 때문이다."},
+ {n:"홍학 깃털의 붉은색",g:0,d:"<b>먹이의 종류와 양</b>이라는 환경 요인 때문이다. 그래서 어린 홍학은 <b>회색</b>으로 태어난다. 유전되지 않는다."},
+ {n:"운동선수의 발달한 근육",g:0,d:"<b>체력 단련</b>이라는 후천적 활동의 결과다. 획득형질이므로 자손에게 유전되지 않는다."}
+];
+function initVar(){
+  const w=$("#varChips"); w.innerHTML="";
+  shuffled(VARS.length).forEach(i=>{
+    const v=VARS[i];
+    const c=document.createElement("span"); c.className="chip"; c.textContent=v.n;
+    c.addEventListener("click",()=>{
+      $$("#varChips .chip").forEach(x=>x.classList.remove("on")); c.classList.add("on");
+      $("#varOut").innerHTML='<div class="ttl" style="color:'+(v.g?"#15803d":"#b91c1c")+'">'+
+        (v.g?"유전적 변이 — 유전된다":"비유전적 변이 — 유전되지 않는다")+'</div>'+
+        '<div><span class="tag '+(v.g?"g":"r")+'">원인</span>'+(v.g?"유전자의 차이":"환경 요인")+'</div>'+
+        '<div style="margin-top:5px">'+v.d+'</div>'+
+        '<div style="margin-top:6px;color:#4a5568">진화의 원동력이 '+(v.g?"<b>된다</b>":"<b>되지 않는다</b>")+'.</div>';
+    });
+    w.appendChild(c);
+  });
+}
+
+/* ---------- 도구 2 : 구슬 모의실험 ---------- */
+const BEADS=[{n:"빨간색",c:"#d94f4f"},{n:"파란색",c:"#4a72c4"},{n:"노란색",c:"#e8c33c"},{n:"흰색",c:"#f2f2f2"}];
+let beadN=[10,10,10,10], beadBgIdx=3, beadGenN=0; /* 3=흰색, 2=노란색 */
+function beadRender(){
+  const bg = beadBgIdx===3 ? "#ffffff" : "#fdf3c4";
+  $("#beadBg").style.background=bg;
+  const tot=beadN.reduce((a,b)=>a+b,0)||1;
+  $("#beadBars").innerHTML=BEADS.map((B,i)=>
+    '<div class="bar"><span class="nm">'+B.n+'</span><span class="track"><i style="width:'+
+    (beadN[i]/Math.max(20,tot)*100)+'%;background:'+B.c+';border:1px solid #cbd5e1"></i></span>'+
+    '<span class="vl">'+beadN[i]+'개</span></div>').join("");
+  $("#bgWhite").className="btn"+(beadBgIdx===3?" p":"");
+  $("#bgYellow").className="btn"+(beadBgIdx===2?" p":"");
+}
+function beadStep(){
+  let tot=beadN.reduce((a,b)=>a+b,0);
+  if(tot<=0){ return; }
+  let picks=Math.min(20,Math.floor(tot/2));
+  for(let k=0;k<picks;k++){
+    const w=beadN.map((v,i)=>v*(i===beadBgIdx?0.12:1));
+    const sum=w.reduce((a,b)=>a+b,0); if(sum<=0) break;
+    let r=Math.random()*sum, pick=0;
+    for(let i=0;i<w.length;i++){ r-=w[i]; if(r<=0){pick=i;break;} }
+    if(beadN[pick]>0) beadN[pick]--;
+  }
+  beadN=beadN.map(v=>Math.min(40,v*2));
+  beadGenN++;
+  const win=beadN.indexOf(Math.max.apply(null,beadN));
+  beadRender();
+  $("#beadOut").innerHTML='<div class="ttl">'+beadGenN+'세대 진행 — 가장 많이 남은 색 : '+BEADS[win].n+'</div>'+
+   '도화지(환경)가 <b>'+BEADS[beadBgIdx].n+'</b>이므로 같은 색 구슬은 눈에 잘 띄지 않아 살아남고, 대비되는 색은 먼저 집어내진다. '+
+   '살아남은 개체가 자손을 남기는 과정이 반복되면서 <b>환경에 적합한 변이를 가진 개체의 비율이 커진다</b>. 이것이 자연선택이다.'+
+   (beadGenN>=2?'<div style="margin-top:6px;color:#b45309"><b>도화지 색을 바꿔 보세요.</b> 유리한 색이 뒤집힙니다 — 모든 환경에서 우수한 형질은 없습니다.</div>':'');
+}
+function beadReset(){ beadN=[10,10,10,10]; beadGenN=0; beadRender();
+  $("#beadOut").innerHTML='<span style="color:#4a5568">네 색깔이 10개씩 있습니다. ‘한 세대 진행’을 눌러 보세요.</span>'; }
+
+/* ---------- 도구 3 : 나방 ---------- */
+let mothW=50, mothB=50, mothLight=true, mothGenN=0;
+function mothRender(){
+  $("#mothTree").style.background = mothLight?"#f1efe4":"#5d5348";
+  const mx=Math.max(mothW,mothB,10);
+  $("#mothBars").innerHTML=
+   '<div class="bar"><span class="nm" style="color:'+(mothLight?"#1c2331":"#fff")+'">흰색 나방</span><span class="track"><i style="width:'+(mothW/mx*100)+'%;background:#f8fafc;border:1px solid #94a3b8"></i></span><span class="vl" style="color:'+(mothLight?"#4a5568":"#fff")+'">'+Math.round(mothW)+'</span></div>'+
+   '<div class="bar"><span class="nm" style="color:'+(mothLight?"#1c2331":"#fff")+'">검은색 나방</span><span class="track"><i style="width:'+(mothB/mx*100)+'%;background:#2b2b2b"></i></span><span class="vl" style="color:'+(mothLight?"#4a5568":"#fff")+'">'+Math.round(mothB)+'</span></div>';
+  $("#mothLichen").className="btn"+(mothLight?" p":"");
+  $("#mothDark").className="btn"+(mothLight?"":" p");
+}
+function mothStep(){
+  const sW = mothLight?0.85:0.35, sB = mothLight?0.35:0.85;
+  mothW=Math.max(1,mothW*sW*1.8); mothB=Math.max(1,mothB*sB*1.8);
+  const t=mothW+mothB; mothW=mothW/t*100; mothB=mothB/t*100;
+  mothGenN++;
+  mothRender();
+  const win = mothW>mothB?"흰색":"검은색";
+  $("#mothOut").innerHTML='<div class="ttl">'+mothGenN+'세대 — 흰색 '+Math.round(mothW)+'% / 검은색 '+Math.round(mothB)+'%</div>'+
+   '나무줄기가 <b>'+(mothLight?"밝을 때(지의류 있음)":"어두울 때(지의류 사라짐)")+'</b>는 <b>'+win+' 나방</b>이 천적인 새의 눈에 덜 띄어 생존에 유리하다. '+
+   '세대가 지날수록 그 비율이 커진다.'+
+   (mothLight?'':'<div style="margin-top:6px;color:#b45309">이것이 18세기 후반 유럽 공업 도시에서 실제로 관찰된 <b>공업암화</b>다. 대기 오염으로 지의류가 사라지자 검은색 나방이 자연선택되었다.</div>');
+}
+function mothReset(){ mothW=50; mothB=50; mothGenN=0; mothRender();
+  $("#mothOut").innerHTML='<span style="color:#4a5568">흰색·검은색 나방이 50 %씩 있습니다. 환경을 고르고 세대를 진행해 보세요.</span>'; }
+
+/* ---------- 도구 4 : 항생제 ---------- */
+let abxN=95, abxR=5, abxLog=[];
+function abxRender(){
+  const t=abxN+abxR;
+  const pN=Math.round(abxN/t*100), pR=100-Math.round(abxN/t*100);
+  $("#abxBars").innerHTML=
+   '<div class="bar"><span class="nm">내성 없음</span><span class="track"><i style="width:'+pN+'%;background:#8fb3e0"></i></span><span class="vl">'+pN+'%</span></div>'+
+   '<div class="bar"><span class="nm">내성 있음</span><span class="track"><i style="width:'+pR+'%;background:#d94f4f"></i></span><span class="vl">'+pR+'%</span></div>';
+}
+function abxTreat(){
+  abxN=abxN*0.05; abxR=abxR*0.95;
+  if(abxN<0.1) abxN=0.1;
+  abxRender();
+  $("#abxOut").innerHTML='<div class="ttl">💊 항생제 처리</div>'+
+   '내성이 <b>없는</b> 세균은 대부분 죽고, <b>내성 세균만 살아남았다</b>. 중요한 것은 — 항생제가 내성을 <b>만든 것이 아니라</b>, '+
+   '처음부터 우연한 돌연변이로 존재하던 내성 세균을 <b>골라낸</b> 것이라는 점이다.';
+}
+function abxGrow(){
+  abxN=abxN*2.2; abxR=abxR*2.2;
+  const t=abxN+abxR; if(t>1000){ abxN=abxN/t*1000; abxR=abxR/t*1000; }
+  abxRender();
+  const pR=Math.round(abxR/(abxN+abxR)*100);
+  $("#abxOut").innerHTML='<div class="ttl">⏱ 시간 경과 — 내성 세균 비율 '+pR+'%</div>'+
+   '살아남은 세균이 증식했다. 비율은 그대로 유지된 채 수만 늘어난다. 항생제 처리를 반복할수록 내성 세균의 비율이 계속 올라가, '+
+   '결국 <b>항생제를 써도 세균이 줄지 않는 집단</b>이 된다.'+
+   (pR>90?'<div style="margin-top:6px;color:#b45309">여러 내성 세균이 DNA를 교환하면 여러 항생제에 내성을 가진 <b>슈퍼 박테리아</b>가 출현할 수 있다.</div>':'');
+}
+function abxReset(){ abxN=95; abxR=5; abxRender();
+  $("#abxOut").innerHTML='<span style="color:#4a5568">항생제를 쓰지 않는 환경입니다. 내성 세균은 필수 형질이 아니어서 <b>5 %</b>로 낮게 존재합니다. 하지만 <b>이미 존재합니다</b>.</span>'; }
+
+/* ---------- 도구 5 : 다윈 ---------- */
+const DARWIN=[
+ {n:"과잉 생산",d:"환경 조건이나 먹이에 비해 많은 수의 자손을 낳는다."},
+ {n:"변이",d:"같은 종의 개체들 중 형태·기능에서 다양한 변이를 가진 개체가 나타난다."},
+ {n:"생존경쟁",d:"먹이·서식 공간·배우자 등에 대해 개체들 사이에서 경쟁이 일어난다."},
+ {n:"자연선택",d:"환경에 좀 더 적합한 변이를 가진 개체가 살아남아 더 많은 자손을 남긴다."},
+ {n:"종의 분화",d:"자연선택이 여러 세대 반복되면 기존의 종과 다른 종으로 서서히 진화한다."}
+];
+let darwinPick=[];
+function darwinInit(){
+  darwinPick=[];
+  const w=$("#darwinPool"); w.innerHTML="";
+  shuffled(DARWIN.length).forEach(i=>{
+    const c=document.createElement("span"); c.className="chip"; c.dataset.i=i; c.textContent=DARWIN[i].n;
+    c.addEventListener("click",()=>{
+      if(darwinPick.indexOf(i)>=0) return;
+      darwinPick.push(i); c.classList.add("on");
+      c.textContent=darwinPick.length+". "+DARWIN[i].n;
+    });
+    w.appendChild(c);
+  });
+  $("#darwinOut").innerHTML='<span style="color:#4a5568">5개 단계가 섞여 있습니다. 순서대로 클릭하세요.</span>';
+}
+function darwinCheck(){
+  if(darwinPick.length<5){ $("#darwinOut").innerHTML='<span style="color:#b91c1c">아직 '+(5-darwinPick.length)+'개를 고르지 않았습니다.</span>'; return; }
+  const ok=darwinPick.join()==="0,1,2,3,4";
+  $("#darwinOut").innerHTML='<div class="ttl" style="color:'+(ok?"#12805c":"#c0392b")+'">'+(ok?"정확합니다":"순서가 다릅니다")+'</div>'+
+   '<div>내가 배열한 순서 : '+darwinPick.map(i=>DARWIN[i].n).join(" → ")+'</div>'+
+   '<div style="margin-top:6px"><b>정답</b> : '+DARWIN.map(d=>d.n).join(" → ")+'</div>'+
+   '<div style="margin-top:8px">'+DARWIN.map((d,k)=>'<div><span class="tag">'+(k+1)+'</span><b>'+d.n+'</b> — '+d.d+'</div>').join("")+'</div>';
+}
+function showTheory(which){
+  if(which==="L"){
+    $("#theoryOut").innerHTML='<div class="ttl">라마르크 · 용불용설 (1809 『동물 철학』)</div>'+
+     '<div><span class="tag r">처음 상태</span>모든 기린의 목이 <b>짧았다</b></div>'+
+     '<div><span class="tag r">과정</span>높은 가지의 잎을 먹으려 목을 <b>계속 늘려</b> 조금씩 길어졌다</div>'+
+     '<div><span class="tag r">전달</span>후천적으로 얻은 <b>획득형질이 자손에게 유전</b>된다</div>'+
+     '<div style="margin-top:6px;color:#4a5568">오늘날 평가 : 유전자의 변화가 없는 획득형질은 유전되지 않는다는 것이 밝혀져 <b>인정받지 못한다</b>. 다만 진화를 최초로 체계적으로 설명하여 진화론 확립에 기여했다.</div>';
+  }else{
+    $("#theoryOut").innerHTML='<div class="ttl">다윈 · 자연선택설 (1859 『종의 기원』)</div>'+
+     '<div><span class="tag g">처음 상태</span>기린의 목 길이가 <b>처음부터 다양</b>했다</div>'+
+     '<div><span class="tag g">과정</span>목이 짧은 기린은 높은 잎을 못 먹어 불리 → 목이 긴 기린이 <b>살아남았다</b></div>'+
+     '<div><span class="tag g">전달</span>살아남은 개체가 <b>유전적 변이</b>를 자손에게 물려주고 이 과정이 반복된다</div>'+
+     '<div style="margin-top:6px;color:#4a5568">한계 : 당시에는 유전자를 몰라 <b>변이가 왜 생기는지, 어떻게 유전되는지</b>를 설명하지 못했다. 이후 유전학이 발달해 <b>유전자풀의 변화</b>로 설명하게 되었다.</div>';
+  }
+}
+
+/* ---------- 문항 렌더러 ---------- */
+function refreshOpts(div,q,sel){
+  $$(".opt",div).forEach(o=>{
+    const i=+o.dataset.i, on=sel.indexOf(i)>=0;
+    o.classList.toggle("sel",on);
+    if(q.type==="multi") $(".mk",o).textContent=on?"☑":"☐";
+    if(q.type==="order") $(".ord",o).textContent=on?(sel.indexOf(i)+1):"";
+  });
+}
+function renderQ(q,idx,state,opts){
+  opts=opts||{};
+  const div=document.createElement("div"); div.className="q"; div.dataset.id=q.id;
+  const typeLabel={mc:"객관식",multi:"모두 고르기",order:"순서 배열",ox:"O / X"}[q.type];
+  let choices=q.choices;
+  if(q.type==="ox") choices=["O (옳다)","X (옳지 않다)"];
+  let h='<div class="qhead"><div class="qno">'+(idx+1)+'</div><div class="qtext">'+q.text+'</div><div class="qtype">'+typeLabel+'</div></div>';
+  if(q.fig) h+='<div class="fig">'+q.fig+'</div>';
+  if(q.bogi) h+='<div class="bogi"><div class="bt">보기</div>'+q.bogi.map(b=>'<div>'+b+'</div>').join("")+'</div>';
+  h+='<div class="opts">';
+  choices.forEach((c,i)=>{
+    let mk;
+    if(q.type==="order") mk='<span class="ord"></span>';
+    else if(q.type==="multi") mk='<span class="mk">☐</span>';
+    else mk='<span class="mk">'+MARKS[i]+'</span>';
+    h+='<div class="opt" data-i="'+i+'">'+mk+'<span>'+c+'</span></div>';
+  });
+  h+='</div>';
+  div.innerHTML=h;
+  const sel=state.sel[q.id]||[];
+  $$(".opt",div).forEach(o=>{
+    const i=+o.dataset.i;
+    if(sel.indexOf(i)>=0){o.classList.add("sel"); if(q.type==="multi") $(".mk",o).textContent="☑";
+      if(q.type==="order") $(".ord",o).textContent=sel.indexOf(i)+1;}
+    o.addEventListener("click",()=>{
+      if(state.locked) return;
+      let cur=state.sel[q.id]||[];
+      if(q.type==="mc"||q.type==="ox") cur=[i];
+      else { const p=cur.indexOf(i); if(p>=0) cur.splice(p,1); else cur.push(i); }
+      state.sel[q.id]=cur;
+      refreshOpts(div,q,cur);
+      if(opts.onChange) opts.onChange();
+    });
+  });
+  return div;
+}
+function isCorrect(q,sel){ if(!sel||!sel.length) return false;
+  return q.type==="order"?eqSeq(sel,q.ans):eqSet(sel,q.ans); }
+function markQ(div,q,sel){
+  const ok=isCorrect(q,sel);
+  div.classList.add(ok?"right":"wrong");
+  const v=document.createElement("div"); v.className="verdict "+(ok?"r":"w");
+  v.textContent=ok?"○ 정답":"× 오답"; div.appendChild(v); return ok;
+}
+function explainHTML(q,sel){
+  let ansTxt;
+  if(q.type==="ox") ansTxt=q.ans[0]===0?"O (옳다)":"X (옳지 않다)";
+  else if(q.type==="order") ansTxt=q.ans.map((i,k)=>(k+1)+". "+q.choices[i]).join(" → ");
+  else if(q.type==="multi") ansTxt=q.ans.map(i=>q.choices[i]).join(", ");
+  else ansTxt=MARKS[q.ans[0]]+" "+q.choices[q.ans[0]];
+  let mine="";
+  if(sel&&sel.length){
+    let t;
+    if(q.type==="ox") t=sel[0]===0?"O":"X";
+    else if(q.type==="order") t=sel.map((i,k)=>(k+1)+". "+q.choices[i]).join(" → ");
+    else if(q.type==="multi") t=sel.map(i=>q.choices[i]).join(", ");
+    else t=MARKS[sel[0]]+" "+q.choices[sel[0]];
+    mine='<div style="font-size:13.5px;color:#4a5568;margin-bottom:6px">내가 고른 답 : '+t+'</div>';
+  }
+  const cons=(q.cons||[]).map(c=>'<span class="tag">'+CONCEPTS[c].t+'</span>').join("");
+  return '<div class="explain"><div class="lbl">해설</div>'+mine+
+    '<div class="ans">정답 : '+ansTxt+'</div>'+q.explain+
+    (cons?'<div style="margin-top:8px">'+cons+'</div>':'')+'</div>';
+}
+
+/* ---------- 진행 상태 ---------- */
+let S;
+function freshS(){ return {round:1,pool:QUIZ.map(q=>q.id),sel:{},locked:false,everWrong:[],cleared:false,history:[]}; }
+function hasProgress(o){ return !!o && (o.cleared || o.round>1 || (o.everWrong&&o.everWrong.length) || Object.keys(o.sel||{}).length>0); }
+function save(){ try{ if(!hasProgress(S)) return; localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function readSaved(){ try{const r=localStorage.getItem(KEY); if(r){const o=JSON.parse(r); if(o&&o.pool) return o;}}catch(e){} return null; }
+function showResume(saved){
+  const box=$("#resumeBox"); if(!box) return;
+  if(!hasProgress(saved)){ box.innerHTML=""; return; }
+  const desc = saved.cleared ? "이전에 <b>모든 문항을 맞혀 완료</b>한 기록"
+    : (saved.round+"차 진행 중 기록 (오답 "+(saved.everWrong?saved.everWrong.length:0)+"문항)");
+  box.innerHTML='<div class="result" style="border-color:#f0a04b">'+
+    '<h3>📌 이 브라우저에 저장된 이전 학습 기록이 있습니다</h3>'+
+    '<p style="margin:6px 0 10px">'+desc+'이 남아 있습니다. 지금 화면은 <b>새로 푸는 상태</b>입니다.</p>'+
+    '<div class="btnrow" style="margin-top:0"><button class="btn" id="btnResume">이전 기록 이어서 보기</button>'+
+    '<button class="btn" id="btnDiscard">이전 기록 지우기</button></div></div>';
+}
+const byId=id=>QUIZ.find(q=>q.id===id);
+
+function renderQuiz(){
+  const list=$("#quizList"); list.innerHTML="";
+  $("#qRound").textContent=S.cleared?"완료":(S.round===1?"1차 풀이":S.round+"차 — 오답 다시 풀기");
+  $("#qCount").textContent=S.pool.length+"문항";
+  $("#badgeQuiz").textContent=S.cleared?"완료":S.pool.length;
+  if(S.cleared){
+    list.innerHTML='<div class="result"><h3>🎉 모든 문항을 맞혔습니다.</h3><p style="margin:6px 0 0">아래에 <b>전체 문항의 상세 해설</b>이 있습니다. 틀렸던 문항의 개념은 <b>④ 오답 클리닉</b>에서 다시 학습하세요.</p></div>';
+    $("#btnGrade").style.display="none"; renderAllExplain(); renderClinic(); return;
+  }
+  $("#btnGrade").style.display="inline-block"; $("#allExplain").innerHTML="";
+  S.pool.forEach((id,i)=>{
+    const q=byId(id); const d=renderQ(q,i,S,{onChange:updateProgress});
+    if(S.locked) markQ(d,q,S.sel[q.id]);
+    list.appendChild(d);
+  });
+  updateProgress();
+}
+function updateProgress(){
+  const n=S.pool.filter(id=>(S.sel[id]||[]).length>0).length;
+  $("#qDone").textContent=n+" / "+S.pool.length+" 선택";
+  $("#qBar").style.width=(n/S.pool.length*100)+"%"; save();
+}
+function renderAllExplain(){
+  let h='<div class="card"><h2>전체 문항 상세 해설</h2><p class="lead">틀렸던 문항에는 <span class="pill no">오답</span> 표시가 붙어 있습니다.</p>';
+  QUIZ.forEach((q,i)=>{
+    const was=S.everWrong.indexOf(q.id)>=0;
+    h+='<div class="q" style="'+(was?'border-color:#e8a49b':'')+'">'+
+      '<div class="qhead"><div class="qno">'+(i+1)+'</div><div class="qtext">'+q.text+'</div>'+
+      (was?'<span class="pill no">오답</span>':'<span class="pill ok">정답</span>')+'</div>'+
+      (q.fig?'<div class="fig">'+q.fig+'</div>':'')+
+      (q.bogi?'<div class="bogi"><div class="bt">보기</div>'+q.bogi.map(b=>'<div>'+b+'</div>').join("")+'</div>':'')+
+      '<div class="opts" style="font-size:14.5px;color:#4a5568">'+
+        (q.type==="ox"?["O (옳다)","X (옳지 않다)"]:q.choices).map((c,k)=>
+          '<div style="padding:2px 0">'+(q.type==="order"?"· ":MARKS[k]+" ")+c+'</div>').join("")+
+      '</div>'+explainHTML(q,S.sel[q.id])+'</div>';
+  });
+  $("#allExplain").innerHTML=h+'</div>';
+}
+
+/* ---------- 클리닉 ---------- */
+let drillState={sel:{},locked:false,pool:[],all:[],cleared:false};
+function wrongConcepts(){
+  const set=[]; S.everWrong.forEach(id=>{ (byId(id).cons||[]).forEach(c=>{ if(set.indexOf(c)<0) set.push(c); }); }); return set;
+}
+function renderClinic(){
+  const cons=wrongConcepts();
+  $("#badgeClinic").textContent=cons.length;
+  const body=$("#clinicBody");
+  if(!S.everWrong.length){
+    body.innerHTML='<div class="card"><h2>오답 클리닉</h2><div class="empty">아직 틀린 문항이 없습니다.<br>③ 문제 풀이에서 채점을 하면, 틀린 문항에 필요한 개념만 여기에 모아 다시 정리해 드립니다.</div></div>';
+    return;
+  }
+  let h='<div class="card"><h2>오답 클리닉</h2><p class="lead">틀렸던 <b>'+S.everWrong.length+'문항</b>에 필요한 개념 <b>'+cons.length+'개</b>만 골라 다시 정리했습니다. <b>개념 다시 읽기 → 도구로 확인 → 확인 문항 풀기</b> 순서로 학습하세요.</p>';
+  h+='<div style="margin-bottom:6px;font-size:14px;font-weight:700">내가 틀린 문항</div><div>'+
+     S.everWrong.map(id=>'<span class="pill no" style="margin:0 6px 6px 0;display:inline-block">'+(QUIZ.findIndex(q=>q.id===id)+1)+'번</span>').join("")+'</div>';
+  if(S.history.length){
+    h+='<div style="margin-top:14px;font-size:14px;font-weight:700">라운드 기록</div><ul style="font-size:14.5px">';
+    S.history.forEach(r=>{h+='<li>'+r.round+'차 — '+r.total+'문항 중 오답 '+r.wrong+'개</li>';});
+    h+='</ul>';
+  }
+  h+='</div>';
+  cons.forEach(c=>{
+    const C=CONCEPTS[c];
+    h+='<div class="card"><h2>'+C.t+'</h2>'+C.html+
+      '<div class="btnrow"><button class="btn" data-tool="'+C.tool+'">🔧 이 개념을 도구로 확인하기</button></div></div>';
+  });
+  h+='<div class="card"><h2>이 개념들만 다시 확인하기</h2><p class="lead">위 개념에 해당하는 확인 문항입니다. <b>모두 맞힐 때까지</b> 반복합니다.</p>'+
+     '<div id="drillResult"></div><div id="drillList"></div>'+
+     '<div class="btnrow"><button class="btn p" id="btnDrill">채점하기</button><button class="btn" id="btnDrillReset">다시 풀기</button></div></div>';
+  body.innerHTML=h;
+  $$("#clinicBody .btn[data-tool]").forEach(b=>b.addEventListener("click",()=>{
+    goTab("tool");
+    setTimeout(()=>{ const el=$("#"+b.dataset.tool); if(el){ el.scrollIntoView({behavior:"smooth",block:"center"});
+      el.style.boxShadow="0 0 0 3px #2f6fd0"; setTimeout(()=>el.style.boxShadow="",1800);} },220);
+  }));
+  const drills=[];
+  cons.forEach(c=>CONCEPTS[c].drill.forEach(d=>drills.push(Object.assign({cons:[c]},d))));
+  drillState={sel:{},locked:false,pool:drills.map(d=>d.id),all:drills,cleared:false};
+  renderDrill();
+}
+function drillById(id){ return drillState.all.find(d=>d.id===id); }
+function renderDrill(){
+  const list=$("#drillList"); if(!list) return; list.innerHTML="";
+  if(drillState.cleared){
+    let h='<div class="result"><h3>✅ 확인 문항을 모두 맞혔습니다.</h3><p style="margin:6px 0 0">아래 해설로 한 번 더 확인하세요.</p></div>';
+    drillState.all.forEach((d,i)=>{
+      h+='<div class="q"><div class="qhead"><div class="qno">'+(i+1)+'</div><div class="qtext">'+d.text+'</div></div>'+
+        '<div class="opts" style="font-size:14.5px;color:#4a5568">'+
+        (d.type==="ox"?["O (옳다)","X (옳지 않다)"]:d.choices).map((c,k)=>'<div style="padding:2px 0">'+(d.type==="order"?"· ":MARKS[k]+" ")+c+'</div>').join("")+
+        '</div>'+explainHTML(d,drillState.sel[d.id])+'</div>';
+    });
+    list.innerHTML=h; $("#btnDrill").style.display="none"; return;
+  }
+  $("#btnDrill").style.display="inline-block";
+  drillState.pool.forEach((id,i)=>{
+    const d=drillById(id); const el=renderQ(d,i,drillState,{});
+    if(drillState.locked) markQ(el,d,drillState.sel[id]);
+    list.appendChild(el);
+  });
+}
+
+/* ---------- 클릭 위임 ---------- */
+document.addEventListener("click",e=>{
+  const id=e.target&&e.target.id;
+  if(id==="bgWhite"){ beadBgIdx=3; beadRender(); }
+  if(id==="bgYellow"){ beadBgIdx=2; beadRender(); }
+  if(id==="beadGen") beadStep();
+  if(id==="beadReset") beadReset();
+  if(id==="mothLichen"){ mothLight=true; mothRender(); }
+  if(id==="mothDark"){ mothLight=false; mothRender(); }
+  if(id==="mothGen") mothStep();
+  if(id==="mothReset") mothReset();
+  if(id==="abxTreat") abxTreat();
+  if(id==="abxGrow") abxGrow();
+  if(id==="abxReset") abxReset();
+  if(id==="darwinCheck") darwinCheck();
+  if(id==="darwinReset") darwinInit();
+  if(id==="theoryL") showTheory("L");
+  if(id==="theoryD") showTheory("D");
+  if(id==="btnResume"){
+    const saved=SAVED||readSaved(); if(!saved) return;
+    S=saved; $("#resumeBox").innerHTML=""; $("#quizResult").innerHTML="";
+    renderQuiz(); renderClinic(); if(S.cleared) renderAllExplain();
+  }
+  if(id==="btnDiscard"){
+    try{localStorage.removeItem(KEY);}catch(err){}
+    $("#resumeBox").innerHTML=""; S=freshS(); renderQuiz(); renderClinic();
+  }
+  if(id==="btnDrill"){
+    const un=drillState.pool.filter(k=>!(drillState.sel[k]||[]).length);
+    if(un.length){ alert("아직 답을 고르지 않은 문항이 "+un.length+"개 있습니다."); return; }
+    const wrong=drillState.pool.filter(k=>!isCorrect(drillById(k),drillState.sel[k]));
+    drillState.locked=true; renderDrill();
+    const box=$("#drillResult");
+    if(!wrong.length){ drillState.cleared=true; renderDrill();
+      box.innerHTML='<div class="result"><h3>✅ '+drillState.pool.length+'문항 모두 정답</h3></div>'; }
+    else box.innerHTML='<div class="result"><h3>'+drillState.pool.length+'문항 중 <span style="color:var(--no)">'+wrong.length+'개 오답</span></h3>'+
+      '<button class="btn p" id="btnDrillNext">오답 '+wrong.length+'문항 다시 풀기</button></div>';
+  }
+  if(id==="btnDrillNext"){
+    const wrong=drillState.pool.filter(k=>!isCorrect(drillById(k),drillState.sel[k]));
+    wrong.forEach(k=>delete drillState.sel[k]);
+    drillState.pool=wrong; drillState.locked=false; $("#drillResult").innerHTML=""; renderDrill();
+  }
+  if(id==="btnDrillReset"){
+    drillState.sel={}; drillState.locked=false; drillState.cleared=false;
+    drillState.pool=drillState.all.map(d=>d.id); $("#drillResult").innerHTML=""; renderDrill();
+  }
+  if(id==="btnNext"){
+    const wrong=S.pool.filter(k=>!isCorrect(byId(k),S.sel[k]));
+    S.pool=wrong; S.round++; S.locked=false;
+    wrong.forEach(k=>{ delete S.sel[k]; });
+    $("#quizResult").innerHTML=""; save(); renderQuiz();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+});
+$("#btnGrade").addEventListener("click",()=>{
+  const un=S.pool.filter(id=>!(S.sel[id]||[]).length);
+  if(un.length){ alert("아직 답을 고르지 않은 문항이 "+un.length+"개 있습니다."); return; }
+  const wrong=[]; S.pool.forEach(id=>{ if(!isCorrect(byId(id),S.sel[id])) wrong.push(id); });
+  wrong.forEach(id=>{ if(S.everWrong.indexOf(id)<0) S.everWrong.push(id); });
+  S.history.push({round:S.round,total:S.pool.length,wrong:wrong.length});
+  S.locked=true;
+  const list=$("#quizList"); list.innerHTML="";
+  S.pool.forEach((id,i)=>{ const q=byId(id); const d=renderQ(q,i,S,{}); markQ(d,q,S.sel[q.id]); list.appendChild(d); });
+  const box=$("#quizResult");
+  if(wrong.length===0){
+    S.cleared=true; save();
+    box.innerHTML='<div class="result"><h3>✅ 이번 라운드 '+S.pool.length+'문항 모두 정답!</h3><p style="margin:6px 0 0">전체 학습을 완료했습니다.</p></div>';
+    $("#btnGrade").style.display="none";
+    renderAllExplain(); renderClinic(); $("#qRound").textContent="완료"; $("#badgeQuiz").textContent="완료";
+  }else{
+    box.innerHTML='<div class="result"><h3>'+S.pool.length+'문항 중 '+(S.pool.length-wrong.length)+'개 정답, <span style="color:var(--no)">'+wrong.length+'개 오답</span></h3>'+
+      '<p style="margin:6px 0 10px">해설은 <b>모든 문항을 맞힌 뒤</b> 한꺼번에 공개됩니다. 지금은 오답 '+wrong.length+'문항을 다시 풀어 보세요.</p>'+
+      '<button class="btn p" id="btnNext">오답 '+wrong.length+'문항 다시 풀기</button></div>';
+    $("#btnGrade").style.display="none";
+  }
+  save(); window.scrollTo({top:0,behavior:"smooth"});
+});
+$("#btnReset").addEventListener("click",()=>{
+  if(!confirm("처음부터 다시 풉니다. 지금까지의 기록이 지워집니다.")) return;
+  S=freshS(); try{localStorage.removeItem(KEY);}catch(err){}
+  $("#quizResult").innerHTML=""; $("#allExplain").innerHTML=""; $("#resumeBox").innerHTML="";
+  renderQuiz(); renderClinic();
+});
+
+/* ---------- 시작 ---------- */
+const SAVED=readSaved();
+S=freshS();
+initVar(); beadReset(); mothReset(); abxReset(); darwinInit();
+renderQuiz(); renderClinic(); showResume(SAVED);
+</script>
+</body>
+</html>
